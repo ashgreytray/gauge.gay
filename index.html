@@ -768,9 +768,23 @@
       </div>
 
 
-      <!-- Actual Music -->
-
-      <audio id="music" preload="auto"></audio>
+      <!-- SoundCloud Widget -->
+      <div
+        id="soundcloudEmbed"
+        aria-hidden="true"
+        style="position:absolute; width:1px; height:1px; overflow:hidden; left:-9999px; top:-9999px;"
+      >
+        <iframe
+          id="soundcloudPlayer"
+          title="SoundCloud player"
+          width="1"
+          height="1"
+          scrolling="no"
+          frameborder="no"
+          allow="autoplay"
+          src="about:blank"
+        ></iframe>
+      </div>
 
 
     </div>
@@ -795,7 +809,6 @@
         <p id="loading">
           Loading...
         </p>
-        <p id="previewStatus" style="margin:8px 0 0;color:#777;font-size:11px;">Waiting for preview…</p>
 
 
       </div>
@@ -839,261 +852,250 @@
 
 
 
-  <!-- =====================================================
-       MUSIC PLAYER JAVASCRIPT
-       ===================================================== -->
-
   <script>
+    const playButton = document.getElementById("playButton");
+    const restartButton = document.getElementById("restartButton");
+    const muteButton = document.getElementById("muteButton");
+    const progress = document.getElementById("progress");
+    const volume = document.getElementById("volume");
+    const currentTime = document.getElementById("currentTime");
+    const duration = document.getElementById("duration");
+    const playerStatus = document.getElementById("playerStatus");
+    const soundcloudFrame = document.getElementById("soundcloudPlayer");
 
-    const music =
-      document.getElementById("music");
-
-    const playButton =
-      document.getElementById("playButton");
-
-    const restartButton =
-      document.getElementById("restartButton");
-
-    const muteButton =
-      document.getElementById("muteButton");
-
-    const progress =
-      document.getElementById("progress");
-
-    const volume =
-      document.getElementById("volume");
-
-    const currentTime =
-      document.getElementById("currentTime");
-
-    const duration =
-      document.getElementById("duration");
-
-    const previewStatus =
-      document.getElementById("previewStatus");
-
+    let soundcloudWidget = null;
+    let scReady = false;
+    let scPaused = true;
+    let scDuration = 0;
+    let scPosition = 0;
+    let scVolume = 100;
+    let scMuted = false;
+    let pendingPlay = false;
+    let fallbackAudio = null;
 
     function formatTime(seconds) {
-
-      if (!isFinite(seconds)) {
-        return "0:00";
-      }
-
-      const minutes =
-        Math.floor(seconds / 60);
-
-      const secs =
-        Math.floor(seconds % 60);
-
-      return (
-        minutes +
-        ":" +
-        String(secs).padStart(2, "0")
-      );
+      if (!isFinite(seconds) || seconds < 0) return "0:00";
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return minutes + ":" + String(secs).padStart(2, "0");
     }
 
+    function setPlayerStatus(text) {
+      if (playerStatus) playerStatus.innerText = text;
+    }
 
     function updatePlayButton() {
-
-      if (music.paused) {
-
-        playButton.innerHTML =
-          '<i class="fa-solid fa-play"></i>';
-
-      } else {
-
-        playButton.innerHTML =
-          '<i class="fa-solid fa-pause"></i>';
-
-      }
+      playButton.innerHTML = scPaused
+        ? '<i class="fa-solid fa-play"></i>'
+        : '<i class="fa-solid fa-pause"></i>';
     }
 
-
-    function setPreviewStatus(message) {
-
-      if (previewStatus) {
-        previewStatus.textContent = message;
-      }
+    function updateVolumeButton() {
+      muteButton.innerHTML =
+        (scMuted || scVolume === 0)
+          ? '<i class="fa-solid fa-volume-xmark"></i>'
+          : '<i class="fa-solid fa-volume-high"></i>';
     }
 
+    function createSoundCloudWidget(url, autoplay) {
+      scReady = false;
+      scPaused = true;
+      scDuration = 0;
+      scPosition = 0;
+      progress.value = 0;
+      currentTime.textContent = "0:00";
+      duration.textContent = "0:00";
+      updatePlayButton();
 
-    /* Play / Pause */
+      setPlayerStatus("Loading SoundCloud…");
 
-    playButton.addEventListener(
-      "click",
-      () => {
+      const widgetUrl =
+        "https://w.soundcloud.com/player/?" +
+        new URLSearchParams({
+          url,
+          auto_play: autoplay ? "true" : "false",
+          hide_related: "true",
+          show_comments: "false",
+          show_user: "true",
+          show_reposts: "false",
+          show_teaser: "false",
+          visual: "false"
+        }).toString();
 
-        if (!music.src) {
-          return;
+      soundcloudFrame.src = widgetUrl;
+      soundcloudWidget = SC.Widget(soundcloudFrame);
+
+      soundcloudWidget.bind(SC.Widget.Events.READY, () => {
+        scReady = true;
+        soundcloudWidget.setVolume(scMuted ? 0 : scVolume);
+
+        soundcloudWidget.getDuration(ms => {
+          scDuration = Number(ms) || 0;
+          duration.textContent = formatTime(scDuration / 1000);
+        });
+
+        setPlayerStatus("SoundCloud ready");
+
+        if (autoplay || pendingPlay) {
+          pendingPlay = false;
+          soundcloudWidget.play();
+        }
+      });
+
+      soundcloudWidget.bind(SC.Widget.Events.PLAY, () => {
+        scPaused = false;
+        updatePlayButton();
+        setPlayerStatus("Now Playing • SoundCloud");
+      });
+
+      soundcloudWidget.bind(SC.Widget.Events.PAUSE, () => {
+        scPaused = true;
+        updatePlayButton();
+      });
+
+      soundcloudWidget.bind(SC.Widget.Events.FINISH, () => {
+        scPaused = true;
+        updatePlayButton();
+        setPlayerStatus("Finished • SoundCloud");
+      });
+
+      soundcloudWidget.bind(SC.Widget.Events.PLAY_PROGRESS, event => {
+        scPosition = Number(event.currentPosition) || 0;
+
+        if (scDuration) {
+          progress.value = (scPosition / scDuration) * 100;
         }
 
-        if (music.paused) {
-          music.play().catch(() => {});
-        } else {
-          music.pause();
-        }
+        currentTime.textContent = formatTime(scPosition / 1000);
+      });
 
-      }
-    );
+      soundcloudWidget.bind(SC.Widget.Events.ERROR, () => {
+        scPaused = true;
+        updatePlayButton();
+        setPlayerStatus("SoundCloud unavailable");
+      });
+    }
 
+    function getFallbackAudio() {
+      if (fallbackAudio) return fallbackAudio;
 
-    /* Restart */
+      fallbackAudio = document.createElement("audio");
+      fallbackAudio.preload = "auto";
+      fallbackAudio.volume = 1;
 
-    restartButton.addEventListener(
-      "click",
-      () => {
+      fallbackAudio.addEventListener("loadedmetadata", () => {
+        duration.textContent = formatTime(fallbackAudio.duration);
+      });
 
-        if (!music.src) {
-          return;
-        }
-
-        music.currentTime = 0;
-        music.play().catch(() => {});
-
-      }
-    );
-
-
-    /* Audio duration */
-
-    music.addEventListener(
-      "loadedmetadata",
-      () => {
-
-        duration.textContent =
-          formatTime(music.duration);
-
-      }
-    );
-
-
-    /* Progress */
-
-    music.addEventListener(
-      "timeupdate",
-      () => {
-
-        if (music.duration) {
-
+      fallbackAudio.addEventListener("timeupdate", () => {
+        if (fallbackAudio.duration) {
           progress.value =
-            (
-              music.currentTime /
-              music.duration
-            ) * 100;
-
+            (fallbackAudio.currentTime / fallbackAudio.duration) * 100;
         }
 
         currentTime.textContent =
-          formatTime(
-            music.currentTime
-          );
+          formatTime(fallbackAudio.currentTime);
+      });
 
-      }
-    );
-
-
-    /* Seek */
-
-    progress.addEventListener(
-      "input",
-      () => {
-
-        if (music.duration) {
-
-          music.currentTime =
-            (
-              progress.value / 100
-            ) * music.duration;
-
-        }
-
-      }
-    );
-
-
-    /* Volume */
-
-    volume.addEventListener(
-      "input",
-      () => {
-
-        music.volume =
-          volume.value;
-
-        if (music.volume === 0) {
-
-          muteButton.innerHTML =
-            '<i class="fa-solid fa-volume-xmark"></i>';
-
-        } else {
-
-          muteButton.innerHTML =
-            '<i class="fa-solid fa-volume-high"></i>';
-
-        }
-
-      }
-    );
-
-
-    /* Mute */
-
-    muteButton.addEventListener(
-      "click",
-      () => {
-
-        music.muted =
-          !music.muted;
-
-        if (music.muted) {
-
-          muteButton.innerHTML =
-            '<i class="fa-solid fa-volume-xmark"></i>';
-
-        } else {
-
-          muteButton.innerHTML =
-            '<i class="fa-solid fa-volume-high"></i>';
-
-        }
-
-      }
-    );
-
-
-    music.addEventListener(
-      "play",
-      updatePlayButton
-    );
-
-
-    music.addEventListener(
-      "pause",
-      updatePlayButton
-    );
-
-
-    music.addEventListener(
-      "ended",
-      () => {
+      fallbackAudio.addEventListener("play", () => {
+        scPaused = false;
         updatePlayButton();
-      }
-    );
+      });
 
-
-    music.addEventListener(
-      "error",
-      () => {
-        setPreviewStatus("Preview unavailable");
+      fallbackAudio.addEventListener("pause", () => {
+        scPaused = true;
         updatePlayButton();
+      });
+
+      fallbackAudio.addEventListener("error", () => {
+        scPaused = true;
+        updatePlayButton();
+        setPlayerStatus("Preview unavailable");
+      });
+
+      document.body.appendChild(fallbackAudio);
+      return fallbackAudio;
+    }
+
+    playButton.addEventListener("click", () => {
+      if (fallbackAudio && !fallbackAudio.paused && !fallbackAudio.ended) {
+        fallbackAudio.pause();
+        return;
       }
-    );
 
+      if (!soundcloudWidget || !scReady) {
+        pendingPlay = true;
+        setPlayerStatus("Waiting for player…");
+        return;
+      }
 
-    music.volume = 1;
+      if (scPaused) {
+        soundcloudWidget.play();
+      } else {
+        soundcloudWidget.pause();
+      }
+    });
 
+    restartButton.addEventListener("click", () => {
+      if (fallbackAudio && !fallbackAudio.paused) {
+        fallbackAudio.currentTime = 0;
+        fallbackAudio.play().catch(() => {});
+        return;
+      }
+
+      if (!soundcloudWidget || !scReady) return;
+      soundcloudWidget.seekTo(0);
+      soundcloudWidget.play();
+    });
+
+    progress.addEventListener("input", () => {
+      if (fallbackAudio && fallbackAudio.duration) {
+        fallbackAudio.currentTime =
+          (Number(progress.value) / 100) * fallbackAudio.duration;
+        return;
+      }
+
+      if (soundcloudWidget && scReady && scDuration) {
+        soundcloudWidget.seekTo(
+          (Number(progress.value) / 100) * scDuration
+        );
+      }
+    });
+
+    volume.addEventListener("input", () => {
+      scMuted = false;
+      scVolume = Number(volume.value) * 100;
+
+      if (soundcloudWidget && scReady) {
+        soundcloudWidget.setVolume(scVolume);
+      }
+
+      if (fallbackAudio) {
+        fallbackAudio.volume = Number(volume.value);
+      }
+
+      updateVolumeButton();
+    });
+
+    muteButton.addEventListener("click", () => {
+      scMuted = !scMuted;
+
+      if (soundcloudWidget && scReady) {
+        soundcloudWidget.setVolume(scMuted ? 0 : scVolume);
+      }
+
+      if (fallbackAudio) {
+        fallbackAudio.muted = scMuted;
+      }
+
+      updateVolumeButton();
+    });
+
+    volume.value = 1;
+    scVolume = 100;
+    updateVolumeButton();
+    updatePlayButton();
   </script>
-
 
 
   <!-- =====================================================
@@ -1320,229 +1322,410 @@
 
 
     /* =====================================================
-       FETCH LAST.FM
+       SOUNDCLOUD / ITUNES RESOLVER
        ===================================================== */
 
+    const SOUNDCLOUD_SEARCH_READER =
+      "https://r.jina.ai/https://soundcloud.com/search?q=";
 
-    /* =====================================================
-       ITUNES SEARCH PREVIEW
-       ===================================================== */
-
-    const ITUNES_SEARCH_API =
+    const ITUNES_API =
       "https://itunes.apple.com/search";
 
+    const soundCloudCache = new Map();
+    const previewCache = new Map();
 
-    function normalizeText(value) {
-
+    function normalizeSearchText(value) {
       return String(value || "")
         .toLowerCase()
         .normalize("NFKD")
         .replace(/[\u0300-\u036f]/g, "")
-        .replace(/&/g, "and")
-        .replace(/[’‘`]/g, "'")
-        .replace(/[“”]/g, '"')
-        .replace(/\([^)]*\)/g, " ")
+        .replace(/[’'`]/g, "")
         .replace(/\[[^\]]*\]/g, " ")
-        .replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, " ")
+        .replace(/\([^)]*\)/g, " ")
+        .replace(
+          /\b(official|audio|video|music video|lyrics|lyric video|visualizer|hd|hq|remastered|remaster)\b/g,
+          " "
+        )
         .replace(/[^a-z0-9]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-
     }
 
+    function scoreTrackMatch(title, artist, candidateTitle, candidateArtist) {
+      const t = normalizeSearchText(title);
+      const a = normalizeSearchText(artist);
+      const ct = normalizeSearchText(candidateTitle);
+      const ca = normalizeSearchText(candidateArtist);
 
-    function scoreItunesResult(result, trackName, artistName) {
-
-      const targetTitle =
-        normalizeText(trackName);
-
-      const targetArtist =
-        normalizeText(artistName);
-
-      const resultTitle =
-        normalizeText(result.trackName);
-
-      const resultArtist =
-        normalizeText(result.artistName);
+      if (!t || !a || !ct) return 0;
 
       let score = 0;
 
-      if (
-        resultTitle === targetTitle
-      ) {
-        score += 70;
-      } else if (
-        resultTitle.includes(targetTitle) ||
-        targetTitle.includes(resultTitle)
-      ) {
-        score += 35;
-      }
+      if (ct === t) score += 65;
+      else if (ct.includes(t) || t.includes(ct)) score += 35;
 
-      if (
-        resultArtist === targetArtist
-      ) {
-        score += 30;
-      } else if (
-        resultArtist.includes(targetArtist) ||
-        targetArtist.includes(resultArtist)
-      ) {
-        score += 15;
-      }
-
-      if (result.previewUrl) {
-        score += 10;
-      }
+      if (ca === a) score += 35;
+      else if (ca && (ca.includes(a) || a.includes(ca))) score += 18;
 
       return score;
-
     }
 
+    function extractSoundCloudCandidates(markdown, trackName, artistName) {
+      const results = [];
+      const seen = new Set();
 
-    async function findItunesPreview(
-      trackName,
-      artistName
-    ) {
+      const matches =
+        String(markdown || "").match(
+          /https?:\/\/soundcloud\.com\/[A-Za-z0-9._-]+\/[A-Za-z0-9._~%()-]+/g
+        ) || [];
 
-      const searchTerm =
-        `${trackName} ${artistName}`;
+      for (const raw of matches) {
+        try {
+          const parsed = new URL(raw);
+          const url =
+            parsed.origin +
+            parsed.pathname.replace(/\/+$/, "");
 
-      const params =
-        new URLSearchParams({
-          term: searchTerm,
-          media: "music",
-          entity: "song",
-          limit: "25"
-        });
-
-      const response =
-        await fetch(
-          ITUNES_SEARCH_API +
-          "?" +
-          params.toString()
-        );
-
-      if (!response.ok) {
-        throw new Error(
-          "iTunes Search HTTP error " +
-          response.status
-        );
-      }
-
-      const data =
-        await response.json();
-
-      const results =
-        Array.isArray(data.results)
-          ? data.results
-          : [];
-
-      const ranked =
-        results
-          .map(result => ({
-            result,
-            score: scoreItunesResult(
-              result,
-              trackName,
-              artistName
-            )
-          }))
-          .filter(item =>
-            item.result.previewUrl &&
-            item.score >= 50
-          )
-          .sort(
-            (a, b) =>
-              b.score - a.score
-          );
-
-      if (!ranked.length) {
-        return null;
-      }
-
-      return ranked[0].result;
-
-    }
-
-
-    async function loadItunesPreview(
-      trackName,
-      artistName,
-      autoPlay = false
-    ) {
-
-      setPreviewStatus(
-        "Finding preview…"
-      );
-
-      try {
-
-        const result =
-          await findItunesPreview(
-            trackName,
-            artistName
-          );
-
-        if (
-          !result ||
-          !result.previewUrl
-        ) {
-
-          music.pause();
-          music.removeAttribute("src");
-          music.load();
-
-          setPreviewStatus(
-            "Preview unavailable"
-          );
-
-          return false;
-
-        }
-
-        music.pause();
-
-        music.src =
-          result.previewUrl;
-
-        music.currentTime = 0;
-
-        music.load();
-
-        setPreviewStatus(
-          "iTunes preview"
-        );
-
-        if (autoPlay) {
-
-          try {
-            await music.play();
-          } catch (error) {
-            setPreviewStatus(
-              "iTunes preview • press play"
-            );
+          if (
+            seen.has(url) ||
+            url.includes("/search") ||
+            url.includes("/discover") ||
+            url.includes("/upload") ||
+            url.includes("/you/")
+          ) {
+            continue;
           }
 
+          const path =
+            parsed.pathname
+              .split("/")
+              .filter(Boolean);
+
+          if (path.length < 2) continue;
+
+          const candidateArtist =
+            decodeURIComponent(path[0]).replace(/[-_]+/g, " ");
+
+          const candidateTitle =
+            decodeURIComponent(
+              path.slice(1).join(" ")
+            ).replace(/[-_]+/g, " ");
+
+          seen.add(url);
+
+          results.push({
+            url,
+            score: scoreTrackMatch(
+              trackName,
+              artistName,
+              candidateTitle,
+              candidateArtist
+            )
+          });
+        } catch {
+          /* Ignore malformed result URLs. */
         }
-
-        return true;
-
-      } catch (error) {
-
-        console.error(
-          "iTunes preview error:",
-          error
-        );
-
-        setPreviewStatus(
-          "Preview unavailable"
-        );
-
-        return false;
-
       }
 
+      return results.sort(
+        (a, b) => b.score - a.score
+      );
     }
 
+    async function findSoundCloudUrl(trackName, artistName) {
+      const key =
+        normalizeSearchText(artistName) +
+        "::" +
+        normalizeSearchText(trackName);
+
+      if (soundCloudCache.has(key)) {
+        return soundCloudCache.get(key);
+      }
+
+      setPlayerStatus("Finding SoundCloud track…");
+
+      const queries = [
+        `${artistName} ${trackName}`,
+        `${trackName} ${artistName}`
+      ];
+
+      for (const query of queries) {
+        try {
+          const controller =
+            new AbortController();
+
+          const timeout =
+            setTimeout(
+              () => controller.abort(),
+              7000
+            );
+
+          const response =
+            await fetch(
+              SOUNDCLOUD_SEARCH_READER +
+              encodeURIComponent(query),
+              {
+                signal: controller.signal,
+                cache: "no-store"
+              }
+            );
+
+          clearTimeout(timeout);
+
+          if (!response.ok) continue;
+
+          const markdown =
+            await response.text();
+
+          const candidates =
+            extractSoundCloudCandidates(
+              markdown,
+              trackName,
+              artistName
+            );
+
+          for (
+            const candidate
+            of candidates.filter(
+              item => item.score >= 55
+            ).slice(0, 5)
+          ) {
+            try {
+              /*
+               * oEmbed is an official SoundCloud endpoint and
+               * confirms that the URL can be embedded.
+               */
+              const response =
+                await fetch(
+                  "https://soundcloud.com/oembed?" +
+                  new URLSearchParams({
+                    format: "json",
+                    url: candidate.url
+                  }).toString(),
+                  {
+                    cache: "no-store"
+                  }
+                );
+
+              if (!response.ok) continue;
+
+              const data =
+                await response.json();
+
+              if (data && data.html) {
+                soundCloudCache.set(
+                  key,
+                  candidate.url
+                );
+
+                return candidate.url;
+              }
+            } catch {
+              /* Try another candidate. */
+            }
+          }
+        } catch {
+          /* Try the second query. */
+        }
+      }
+
+      soundCloudCache.set(key, null);
+      return null;
+    }
+
+    async function searchItunesPreview(trackName, artistName) {
+      const key =
+        normalizeSearchText(artistName) +
+        "::" +
+        normalizeSearchText(trackName);
+
+      if (previewCache.has(key)) {
+        return previewCache.get(key);
+      }
+
+      const candidates = [];
+
+      for (
+        const term of [
+          `${artistName} ${trackName}`,
+          trackName
+        ]
+      ) {
+        try {
+          const controller =
+            new AbortController();
+
+          const timeout =
+            setTimeout(
+              () => controller.abort(),
+              6000
+            );
+
+          const response =
+            await fetch(
+              ITUNES_API +
+              "?" +
+              new URLSearchParams({
+                term,
+                media: "music",
+                entity: "song",
+                country: "AU",
+                limit: "25"
+              }).toString(),
+              {
+                signal: controller.signal
+              }
+            );
+
+          clearTimeout(timeout);
+
+          if (!response.ok) continue;
+
+          const data =
+            await response.json();
+
+          for (
+            const result
+            of data.results || []
+          ) {
+            if (!result.previewUrl) continue;
+
+            const score =
+              scoreTrackMatch(
+                trackName,
+                artistName,
+                result.trackName,
+                result.artistName
+              );
+
+            if (score >= 50) {
+              candidates.push({
+                url: result.previewUrl,
+                score
+              });
+            }
+          }
+        } catch {
+          /* Try the next query. */
+        }
+      }
+
+      candidates.sort(
+        (a, b) => b.score - a.score
+      );
+
+      const url =
+        candidates.length
+          ? candidates[0].url
+          : null;
+
+      previewCache.set(key, url);
+      return url;
+    }
+
+    let resolvedTrackKey = "";
+
+    async function loadTrackAudio(
+      trackName,
+      artistName,
+      isNowPlaying
+    ) {
+      const key =
+        normalizeSearchText(artistName) +
+        "::" +
+        normalizeSearchText(trackName);
+
+      /*
+       * Last.fm is polled repeatedly. Do not perform another
+       * SoundCloud/iTunes search if the song hasn't changed.
+       */
+      if (resolvedTrackKey === key) {
+        if (
+          !isNowPlaying &&
+          soundcloudWidget &&
+          scReady
+        ) {
+          soundcloudWidget.pause();
+        }
+
+        return;
+      }
+
+      resolvedTrackKey = key;
+      pendingPlay = isNowPlaying;
+
+      if (soundcloudWidget && scReady) {
+        soundcloudWidget.pause();
+      }
+
+      if (fallbackAudio) {
+        fallbackAudio.pause();
+        fallbackAudio.removeAttribute("src");
+        fallbackAudio.load();
+      }
+
+      setPlayerStatus(
+        isNowPlaying
+          ? "Finding song…"
+          : "Finding last-played song…"
+      );
+
+      const soundCloudUrl =
+        await findSoundCloudUrl(
+          trackName,
+          artistName
+        );
+
+      if (resolvedTrackKey !== key) return;
+
+      if (soundCloudUrl) {
+        createSoundCloudWidget(
+          soundCloudUrl,
+          isNowPlaying
+        );
+        return;
+      }
+
+      /*
+       * No usable SoundCloud match — use the iTunes
+       * preview as a legitimate fallback.
+       */
+      const previewUrl =
+        await searchItunesPreview(
+          trackName,
+          artistName
+        );
+
+      if (resolvedTrackKey !== key) return;
+
+      if (previewUrl) {
+        const audio = getFallbackAudio();
+
+        audio.src = previewUrl;
+        audio.volume = Number(volume.value);
+        audio.load();
+
+        setPlayerStatus("iTunes preview");
+
+        if (isNowPlaying) {
+          audio.play().catch(() => {
+            setPlayerStatus(
+              "Preview ready • press play"
+            );
+          });
+        }
+
+        return;
+      }
+
+      pendingPlay = false;
+      setPlayerStatus("Preview unavailable");
+    }
+
+
+    /* =====================================================
+       FETCH LAST.FM
+       ===================================================== */
 
     async function updateLastFM() {
 
@@ -1730,13 +1913,17 @@
             : "Last Played";
 
 
-        if (!isNowPlaying) {
-          music.pause();
-        }
-
-
         setArtwork(track);
 
+        /*
+         * Match the current Last.fm song to SoundCloud first,
+         * then fall back to an iTunes preview.
+         */
+        loadTrackAudio(
+          trackName,
+          artistName,
+          isNowPlaying
+        );
 
 
         /* =================================================

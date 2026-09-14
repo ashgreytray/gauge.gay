@@ -47,7 +47,7 @@ export default async function handler(req, res) {
   try {
 
     /* =========================
-       SPOTIFY ACCESS TOKEN
+       GET SPOTIFY ACCESS TOKEN
        ========================= */
 
     const credentials =
@@ -290,6 +290,21 @@ export default async function handler(req, res) {
 
 
     /* =========================
+       SPOTIFY ALBUM ART
+       ========================= */
+
+    const spotifyImages =
+      selected?.album?.images || [];
+
+
+    const spotifyAlbumImage =
+      spotifyImages[0]?.url ||
+      spotifyImages[1]?.url ||
+      spotifyImages[2]?.url ||
+      null;
+
+
+    /* =========================
        EMBED URL
        ========================= */
 
@@ -314,7 +329,10 @@ export default async function handler(req, res) {
         selected.external_urls?.spotify ||
         `https://open.spotify.com/track/${spotifyId}`,
 
-      embedUrl
+      embedUrl,
+
+      albumImage:
+        spotifyAlbumImage
 
     });
 
@@ -331,7 +349,7 @@ export default async function handler(req, res) {
 
       error:
         error.message ||
-        "Unknown Spotify error"
+        "Unknown server error"
 
     });
 

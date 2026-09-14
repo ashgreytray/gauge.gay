@@ -301,6 +301,92 @@
 
 
     /* =========================
+       LAST.FM HISTORY
+       ========================= */
+
+    #lastfm-history {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    #lastfm-history h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    #lastfm-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    #lastfm-history-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #lastfm-history-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #lastfm-history-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+    }
+
+    #lastfm-history-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .history-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 6px;
+      min-width: 0;
+    }
+
+    .history-art {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex: 0 0 48px;
+      background: #111;
+    }
+
+    .history-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-title,
+    .history-artist {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-title {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .history-artist {
+      margin-top: 2px;
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    /* =========================
        MOBILE
        ========================= */
 
@@ -413,6 +499,13 @@
     </div>
 
 
+    <!-- LAST.FM HISTORY -->
+    <section id="lastfm-history">
+      <h2>Recently Played</h2>
+      <div id="lastfm-history-list"></div>
+    </section>
+
+
     <!-- SPOTIFY EMBED -->
 
     <iframe
@@ -477,6 +570,12 @@
     const albumArtElement =
       document.getElementById(
         "albumArt"
+      );
+
+
+    const historyListElement =
+      document.getElementById(
+        "lastfm-history-list"
       );
 
 
@@ -772,6 +871,75 @@
        LAST.FM
        ========================= */
 
+    function getTrackImage(track) {
+      const images = track?.image || [];
+      const preferredSizes = [
+        "mega",
+        "extralarge",
+        "large",
+        "medium",
+        "small"
+      ];
+
+      for (const size of preferredSizes) {
+        const image = images.find(
+          img => img.size === size && img["#text"]
+        );
+
+        if (image?.["#text"]) return image["#text"];
+      }
+
+      return (
+        [...images].reverse().find(img => img["#text"])?.["#text"] ||
+        "/images/image.png"
+      );
+    }
+
+
+    function renderLastFMHistory(tracks) {
+      if (!historyListElement) return;
+
+      historyListElement.innerHTML = "";
+
+      tracks.forEach((track, index) => {
+        const item = document.createElement("div");
+        item.className = "history-track";
+
+        const image = document.createElement("img");
+        image.className = "history-art";
+        image.src = getTrackImage(track);
+        image.alt = "";
+        image.onerror = () => {
+          image.src = "/images/image.png";
+        };
+
+        const info = document.createElement("div");
+        info.className = "history-info";
+
+        const title = document.createElement("div");
+        title.className = "history-title";
+        title.textContent = track.name || "unknown track";
+
+        const artist = document.createElement("div");
+        artist.className = "history-artist";
+        artist.textContent =
+          track.artist?.["#text"] ||
+          track.artist?.name ||
+          "unknown artist";
+
+        if (index === 0 && track["@attr"]?.nowplaying === "true") {
+          title.textContent += " · now playing";
+        }
+
+        info.appendChild(title);
+        info.appendChild(artist);
+        item.appendChild(image);
+        item.appendChild(info);
+        historyListElement.appendChild(item);
+      });
+    }
+
+
     async function updateLastFM() {
 
       try {
@@ -816,6 +984,14 @@
           );
 
         }
+
+
+        const trackList =
+          Array.isArray(tracks)
+            ? tracks
+            : [tracks];
+
+        renderLastFMHistory(trackList);
 
 
         /*

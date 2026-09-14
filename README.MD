@@ -185,10 +185,3 @@ Made with 🖤 — based on my <a href="https://guns.lol/templates/a51af3a4-ffc7
 🔗 Check out my live profile: <a href="https://guns.lol/jefer">guns.lol/jefer</a>
 
 </div>
-## 🎵 Last.fm music player
-
-This version replaces the original profile card with a glassy music player and Last.fm card while retaining the template's background video, particles, cursor trail, custom font, entry screen, and 3D tilt.
-
-Set `lastfmUsername` and `lastfmApiKey` in `js/config.js`. The page polls `user.getRecentTracks` and updates the player artwork/title/artist when the Last.fm track changes.
-
-For actual full-length playback, add your own audio files under `music/` and list them in `musicLibrary`. The player matches artist + title. When no local match exists, it can use an iTunes 30-second preview as a fallback. Last.fm's recent-tracks endpoint supplies listening metadata, not a full-song stream URL.

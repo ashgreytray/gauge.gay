@@ -770,10 +770,7 @@
 
       <!-- Actual Music -->
 
-      <audio
-        id="music"
-        preload="auto"
-      ></audio>
+      <audio id="music" preload="auto"></audio>
 
 
     </div>
@@ -798,6 +795,7 @@
         <p id="loading">
           Loading...
         </p>
+        <p id="previewStatus" style="margin:8px 0 0;color:#777;font-size:11px;">Waiting for preview…</p>
 
 
       </div>
@@ -871,6 +869,9 @@
     const duration =
       document.getElementById("duration");
 
+    const previewStatus =
+      document.getElementById("previewStatus");
+
 
     function formatTime(seconds) {
 
@@ -908,20 +909,28 @@
     }
 
 
+    function setPreviewStatus(message) {
+
+      if (previewStatus) {
+        previewStatus.textContent = message;
+      }
+    }
+
+
     /* Play / Pause */
 
     playButton.addEventListener(
       "click",
       () => {
 
+        if (!music.src) {
+          return;
+        }
+
         if (music.paused) {
-
-          music.play();
-
+          music.play().catch(() => {});
         } else {
-
           music.pause();
-
         }
 
       }
@@ -934,9 +943,12 @@
       "click",
       () => {
 
-        music.currentTime = 0;
+        if (!music.src) {
+          return;
+        }
 
-        music.play();
+        music.currentTime = 0;
+        music.play().catch(() => {});
 
       }
     );
@@ -970,7 +982,6 @@
             ) * 100;
 
         }
-
 
         currentTime.textContent =
           formatTime(
@@ -1009,7 +1020,6 @@
         music.volume =
           volume.value;
 
-
         if (music.volume === 0) {
 
           muteButton.innerHTML =
@@ -1034,7 +1044,6 @@
 
         music.muted =
           !music.muted;
-
 
         if (music.muted) {
 
@@ -1063,27 +1072,25 @@
       updatePlayButton
     );
 
+
     music.addEventListener(
       "ended",
       () => {
-        // Deezer previews are short samples, so don't loop them.
-        music.currentTime = 0;
         updatePlayButton();
       }
     );
 
 
-    /* ================= AUTOPLAY ================= */
+    music.addEventListener(
+      "error",
+      () => {
+        setPreviewStatus("Preview unavailable");
+        updatePlayButton();
+      }
+    );
+
 
     music.volume = 1;
-
-    /*
-     * There is intentionally no music.play() here.
-     * The audio source is populated only after Last.fm reports
-     * the song that is currently being played.
-     */
-
-    
 
   </script>
 
@@ -1129,18 +1136,6 @@
 
     const LASTFM_API =
       "https://ws.audioscrobbler.com/2.0/";
-
-    /*
-     * Deezer is used only to find a playable preview.
-     * Last.fm supplies the currently-playing song, while Deezer
-     * supplies a short preview MP3 when one is available.
-     */
-    const DEEZER_API =
-      "https://api.deezer.com/search";
-
-    let currentLastFMKey = "";
-    let previewRequestId = 0;
-    let wasPlaying = false;
 
 
     /*
@@ -1325,111 +1320,229 @@
 
 
     /* =====================================================
-       FIND A PLAYABLE PREVIEW
-       ===================================================== */
-
-    function normalise(value) {
-      return String(value || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim();
-    }
-
-    function similarity(a, b) {
-      const aa = normalise(a);
-      const bb = normalise(b);
-
-      if (!aa || !bb) return 0;
-      if (aa === bb) return 1;
-      if (aa.includes(bb) || bb.includes(aa)) return 0.85;
-
-      const wordsA = new Set(aa.split(" "));
-      const wordsB = new Set(bb.split(" "));
-      const intersection = [...wordsA].filter(word => wordsB.has(word));
-
-      return intersection.length /
-        Math.max(wordsA.size, wordsB.size);
-    }
-
-    async function loadSongPreview(trackName, artistName) {
-      const requestId = ++previewRequestId;
-      const wasAlreadyPlaying = !music.paused;
-
-      // Stop the previous preview immediately.
-      music.pause();
-      music.removeAttribute("src");
-      music.load();
-
-      try {
-        const params = new URLSearchParams({
-          q: `artist:"${artistName}" track:"${trackName}"`,
-          limit: "10"
-        });
-
-        const response = await fetch(
-          DEEZER_API + "?" + params.toString()
-        );
-
-        if (!response.ok) {
-          throw new Error("Preview search failed.");
-        }
-
-        const data = await response.json();
-
-        if (requestId !== previewRequestId) return;
-
-        const results = Array.isArray(data.data)
-          ? data.data
-          : [];
-
-        if (!results.length) {
-          console.warn("No preview found for:", trackName, artistName);
-          playerStatus.innerText = "Now Playing • No Preview";
-          return;
-        }
-
-        // Prefer the result whose title and artist most closely match
-        // the Last.fm track.
-        const best = results.reduce((winner, candidate) => {
-          const candidateScore =
-            similarity(candidate.title, trackName) +
-            similarity(candidate.artist && candidate.artist.name, artistName);
-
-          const winnerScore =
-            similarity(winner.title, trackName) +
-            similarity(winner.artist && winner.artist.name, artistName);
-
-          return candidateScore > winnerScore
-            ? candidate
-            : winner;
-        });
-
-        if (!best.preview) {
-          console.warn("Matched track has no preview:", best);
-          playerStatus.innerText = "Now Playing • No Preview";
-          return;
-        }
-
-        music.src = best.preview;
-        music.load();
-
-        playerStatus.innerText = "Now Playing • Preview";
-
-        if (wasAlreadyPlaying) {
-          await music.play().catch(() => {
-            console.log("Browser blocked preview autoplay.");
-          });
-        }
-
-      } catch (error) {
-        console.error("Preview error:", error);
-        playerStatus.innerText = "Now Playing • Preview Unavailable";
-      }
-    }
-
-    /* =====================================================
        FETCH LAST.FM
        ===================================================== */
+
+
+    /* =====================================================
+       ITUNES SEARCH PREVIEW
+       ===================================================== */
+
+    const ITUNES_SEARCH_API =
+      "https://itunes.apple.com/search";
+
+
+    function normalizeText(value) {
+
+      return String(value || "")
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/&/g, "and")
+        .replace(/[’‘`]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/\[[^\]]*\]/g, " ")
+        .replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    }
+
+
+    function scoreItunesResult(result, trackName, artistName) {
+
+      const targetTitle =
+        normalizeText(trackName);
+
+      const targetArtist =
+        normalizeText(artistName);
+
+      const resultTitle =
+        normalizeText(result.trackName);
+
+      const resultArtist =
+        normalizeText(result.artistName);
+
+      let score = 0;
+
+      if (
+        resultTitle === targetTitle
+      ) {
+        score += 70;
+      } else if (
+        resultTitle.includes(targetTitle) ||
+        targetTitle.includes(resultTitle)
+      ) {
+        score += 35;
+      }
+
+      if (
+        resultArtist === targetArtist
+      ) {
+        score += 30;
+      } else if (
+        resultArtist.includes(targetArtist) ||
+        targetArtist.includes(resultArtist)
+      ) {
+        score += 15;
+      }
+
+      if (result.previewUrl) {
+        score += 10;
+      }
+
+      return score;
+
+    }
+
+
+    async function findItunesPreview(
+      trackName,
+      artistName
+    ) {
+
+      const searchTerm =
+        `${trackName} ${artistName}`;
+
+      const params =
+        new URLSearchParams({
+          term: searchTerm,
+          media: "music",
+          entity: "song",
+          limit: "25"
+        });
+
+      const response =
+        await fetch(
+          ITUNES_SEARCH_API +
+          "?" +
+          params.toString()
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          "iTunes Search HTTP error " +
+          response.status
+        );
+      }
+
+      const data =
+        await response.json();
+
+      const results =
+        Array.isArray(data.results)
+          ? data.results
+          : [];
+
+      const ranked =
+        results
+          .map(result => ({
+            result,
+            score: scoreItunesResult(
+              result,
+              trackName,
+              artistName
+            )
+          }))
+          .filter(item =>
+            item.result.previewUrl &&
+            item.score >= 50
+          )
+          .sort(
+            (a, b) =>
+              b.score - a.score
+          );
+
+      if (!ranked.length) {
+        return null;
+      }
+
+      return ranked[0].result;
+
+    }
+
+
+    async function loadItunesPreview(
+      trackName,
+      artistName,
+      autoPlay = false
+    ) {
+
+      setPreviewStatus(
+        "Finding preview…"
+      );
+
+      try {
+
+        const result =
+          await findItunesPreview(
+            trackName,
+            artistName
+          );
+
+        if (
+          !result ||
+          !result.previewUrl
+        ) {
+
+          music.pause();
+          music.removeAttribute("src");
+          music.load();
+
+          setPreviewStatus(
+            "Preview unavailable"
+          );
+
+          return false;
+
+        }
+
+        music.pause();
+
+        music.src =
+          result.previewUrl;
+
+        music.currentTime = 0;
+
+        music.load();
+
+        setPreviewStatus(
+          "iTunes preview"
+        );
+
+        if (autoPlay) {
+
+          try {
+            await music.play();
+          } catch (error) {
+            setPreviewStatus(
+              "iTunes preview • press play"
+            );
+          }
+
+        }
+
+        return true;
+
+      } catch (error) {
+
+        console.error(
+          "iTunes preview error:",
+          error
+        );
+
+        setPreviewStatus(
+          "Preview unavailable"
+        );
+
+        return false;
+
+      }
+
+    }
+
 
     async function updateLastFM() {
 
@@ -1617,27 +1730,12 @@
             : "Last Played";
 
 
-        setArtwork(track);
-
-        /*
-         * Only play a preview when Last.fm says the track is
-         * currently being played. We never use a predetermined
-         * local MP3 anymore.
-         */
-        const trackKey =
-          trackName + "||" + artistName;
-
-        if (isNowPlaying && trackKey !== currentLastFMKey) {
-          currentLastFMKey = trackKey;
-          await loadSongPreview(trackName, artistName);
-        } else if (!isNowPlaying) {
-          currentLastFMKey = "";
-          previewRequestId++;
+        if (!isNowPlaying) {
           music.pause();
-          music.removeAttribute("src");
-          music.load();
-          playerStatus.innerText = "Last Played";
         }
+
+
+        setArtwork(track);
 
 
 

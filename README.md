@@ -1,13 +1,9 @@
 # Chess Titans — Web Recreation
 
-A clean-room browser recreation inspired by the classic Windows Chess Titans presentation. It uses original HTML/CSS/JS and Unicode chess glyphs rather than copying proprietary game assets.
+A clean-room browser recreation inspired by the Windows 7 Chess Titans experience.
 
-Features:
-- 3D-perspective board presentation
-- Legal chess movement via chess.js
-- Local two-player mode
-- Lightweight computer opponent with 3 levels
-- Rotate board, undo, restart
-- Responsive desktop/mobile layout
+Features include a Three.js 3D board, orbit/zoom camera, three board styles, three piece styles, local two-player, ten computer levels, legal/last-move highlighting, undo, hint, resign, settings, sounds-ready UI hooks, and local statistics.
 
-Deployable as a static site on Vercel.
+The project intentionally uses original procedural geometry and styling rather than Microsoft's proprietary Chess Titans executable or assets.
+
+Deploy as a static site on Vercel. No build step is required.

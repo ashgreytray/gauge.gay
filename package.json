@@ -1,1 +1,1 @@
-{"name":"chess-titans-recreation","version":"1.0.0","private":true,"scripts":{"dev":"python3 -m http.server 4173","start":"python3 -m http.server 4173"}}
+{"name":"chess-titans-web-recreation","version":"2.0.0","private":true,"scripts":{"start":"python3 -m http.server 4173"}}

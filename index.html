@@ -1,13 +1,53 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b5da7" />
-    <title>Chess Titans Web</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <p>hello</p>
-  </body>
-</html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chess Titans — Web Recreation</title>
+<meta name="description" content="A browser recreation inspired by the classic 3D Chess Titans experience." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♔</text></svg>">
+<style>
+:root{--wood:#6f3f20;--wood2:#b57a43;--cream:#efe6c9;--dark:#183334;--gold:#e7c76d;--bg:#0c1115}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Segoe UI,Arial,sans-serif;color:#f5f2e8;background:radial-gradient(circle at 50% 15%,#304a57 0,#111a20 38%,#080b0e 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.09) 0 1px,transparent 2px),radial-gradient(circle at 70% 35%,rgba(255,255,255,.07) 0 1px,transparent 2px);background-size:140px 120px,190px 170px;pointer-events:none}
+.app{max-width:1200px;margin:0 auto;padding:18px}.topbar{height:50px;border:1px solid #56636a;background:linear-gradient(#28353d,#151d22);box-shadow:0 5px 18px #0008;display:flex;align-items:center;padding:0 16px;gap:18px}.brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.3px}.menu{display:flex;gap:6px}.menu button,.toolbar button{border:1px solid #66737a;background:linear-gradient(#3a474e,#202a30);color:#fff;padding:7px 12px;border-radius:3px;cursor:pointer}.menu button:hover,.toolbar button:hover{filter:brightness(1.18)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:18px}.stage{min-height:720px;border:1px solid #3e494f;background:linear-gradient(145deg,#26333a,#10171c);box-shadow:0 16px 50px #0009;display:flex;align-items:center;justify-content:center;padding:45px 28px;overflow:hidden;position:relative}.stage:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,#0008 100%);pointer-events:none}
+.board-wrap{width:min(76vw,700px);aspect-ratio:1;position:relative;transform:perspective(1300px) rotateX(18deg) rotateZ(-1deg);filter:drop-shadow(0 32px 18px #000b)}.board-frame{position:absolute;inset:-7%;border-radius:4px;background:linear-gradient(135deg,#3d1e0e,#a66732 18%,#5b2e15 55%,#c18448 80%,#3d1f10);box-shadow:inset 0 0 0 7px #271307,inset 0 0 0 10px #9a5f30,0 0 0 2px #1a0e08}.board-frame:before{content:"";position:absolute;inset:4%;border:2px solid #c48a50;opacity:.55}.board{position:absolute;inset:2%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:5px solid #1c110b;background:#c9bc93;transform:translateZ(20px)}
+.square{position:relative;display:flex;align-items:center;justify-content:center;user-select:none;cursor:pointer}.light{background:linear-gradient(135deg,#f1e9cb,#d9cfaa)}.dark{background:linear-gradient(135deg,#204345,#102d2f)}.square.selected{box-shadow:inset 0 0 0 5px #e6c34c, inset 0 0 28px #fff5}.square.last{box-shadow:inset 0 0 0 4px #b7a45b88}.square.legal:after{content:"";width:22%;aspect-ratio:1;border-radius:50%;background:#b9d7d1aa;box-shadow:0 0 8px #d9ffff55}.square.capture:after{content:"";position:absolute;inset:7%;border:4px solid #c56c58cc;border-radius:8px}.piece{font-family:"Times New Roman",serif;font-size:clamp(34px,6vw,66px);line-height:1;position:relative;z-index:2;transition:transform .12s ease;filter:drop-shadow(4px 5px 2px #0009)}.white-piece{color:#f4eedb;text-shadow:-1px -1px 0 #8f836c,1px 1px 0 #fff,3px 4px 1px #0007}.black-piece{color:#24282a;text-shadow:-1px -1px 0 #000,1px 1px 0 #5f6665,3px 4px 1px #000b}.piece:hover{transform:translateY(-3px)}
+.coords{position:absolute;inset:0;pointer-events:none}.file,.rank{position:absolute;font-size:12px;font-weight:700;text-shadow:1px 1px #0008}.file{bottom:2px}.rank{left:3px}.status{position:absolute;left:18px;bottom:15px;background:#10181dcc;border:1px solid #59666b;padding:8px 12px;border-radius:4px;font-size:13px;z-index:5}.side{border:1px solid #48535a;background:linear-gradient(#202b31,#11171b);box-shadow:0 12px 35px #0008;padding:16px;height:max-content}.side h2{font:22px Georgia,serif;margin:0 0 12px}.card{border-top:1px solid #465158;padding:13px 0}.label{color:#aeb9bd;font-size:12px;text-transform:uppercase;letter-spacing:1px}.value{font-size:17px;margin-top:4px}.controls{display:grid;gap:8px}.controls button{width:100%;padding:10px;border:1px solid #68747a;background:linear-gradient(#39464c,#20292e);color:#fff;border-radius:4px;cursor:pointer}.controls button.primary{border-color:#c5a74f;background:linear-gradient(#826d2f,#554516)}select{width:100%;padding:9px;background:#182126;color:#fff;border:1px solid #5b666b;border-radius:4px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{color:#aeb9bd;font-size:12px;line-height:1.5}.moves{max-height:160px;overflow:auto;font-family:ui-monospace,monospace;font-size:12px;background:#0b1013;border:1px solid #39444a;padding:8px}.moves span{display:inline-block;margin-right:8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{order:-1}.stage{min-height:0;padding:40px 18px}.board-wrap{width:min(92vw,650px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand">♔ Chess Titans</div><div class="menu"><button id="newGame">Game</button><button id="help">Help</button></div><div style="margin-left:auto;font-size:12px;color:#aeb9bd">HTML5 recreation</div></header>
+<div class="layout">
+<main class="stage"><div class="board-wrap"><div class="board-frame"></div><div id="board" class="board" aria-label="Chess board"></div><div id="status" class="status">White to move</div></div></main>
+<aside class="side"><h2>Chess Titans</h2><div class="card"><div class="label">Mode</div><div class="controls"><button id="humanBtn" class="primary">Local 2 Player</button><button id="cpuBtn">Play vs Computer</button></div></div><div class="card"><div class="label">Computer level</div><select id="level"><option value="1">Beginner</option><option value="2" selected>Intermediate</option><option value="3">Advanced</option></select></div><div class="card"><div class="label">Game</div><div class="controls"><button id="restart">New Game</button><button id="flip">Rotate Board</button><button id="undo">Undo</button></div></div><div class="card"><div class="label">Moves</div><div id="moves" class="moves">—</div></div><div class="card hint">Click a piece, then a highlighted square. The board uses original CSS/Unicode artwork rather than copied Chess Titans assets.</div></aside>
+</div>
+</div>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+const game=new Chess();
+const boardEl=document.querySelector('#board'),statusEl=document.querySelector('#status'),movesEl=document.querySelector('#moves');
+const files=['a','b','c','d','e','f','g','h'];
+const glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+let selected=null, flipped=false, vsCpu=false, thinking=false, history=[];
+function render(){boardEl.innerHTML='';const rows=[8,7,6,5,4,3,2,1], cols=flipped?[...files].reverse():files;const rr=flipped?[...rows].reverse():rows;
+ for(const r of rr) for(const f of cols){const sq=f+r, piece=game.get(sq);const el=document.createElement('div');el.className='square '+(((files.indexOf(f)+r)%2)?'dark':'light');el.dataset.square=sq;
+ if(history.at(-1)?.includes(sq))el.classList.add('last');if(selected===sq)el.classList.add('selected');if(selected){const legal=game.moves({square:selected,verbose:true}).find(m=>m.to===sq);if(legal){el.classList.add(legal.captured?'capture':'legal')}}
+ if(piece){const p=document.createElement('div');p.className='piece '+(piece.color==='w'?'white-piece':'black-piece');p.textContent=piece.color==='w'?glyph[piece.type]:glyph[piece.type];el.appendChild(p)}
+ el.addEventListener('click',()=>clickSquare(sq));boardEl.appendChild(el)}
+ updateStatus();
+}
+function updateStatus(){let text=game.isGameOver()? (game.isCheckmate()?`Checkmate — ${game.turn()==='w'?'Black':'White'} wins`:game.isDraw()?'Draw':'Game over'):`${game.turn()==='w'?'White':'Black'} to move${game.inCheck()?' — CHECK':''}`;statusEl.textContent=text;movesEl.innerHTML=game.history().length?game.history().map((m,i)=>`<span>${i+1}. ${m}</span>`).join(''):'—';}
+function clickSquare(sq){if(thinking||game.isGameOver())return;const p=game.get(sq);if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===sq);if(move){history.push([selected,sq]);try{game.move({from:selected,to:sq,promotion:'q'});selected=null;render();if(vsCpu&&game.turn()==='b'&&!game.isGameOver())cpuMove();return}catch(e){}}selected=null;}
+ if(p&&p.color===game.turn()&&(!vsCpu||game.turn()==='w'))selected=sq;render();}
+function cpuMove(){thinking=true;statusEl.textContent='Computer is thinking…';setTimeout(()=>{const ms=game.moves({verbose:true});if(!ms.length){thinking=false;render();return}const level=+document.querySelector('#level').value;let best=ms[Math.floor(Math.random()*ms.length)];if(level>=2){const captures=ms.filter(m=>m.captured);if(captures.length)best=captures[Math.floor(Math.random()*captures.length)]}history.push([best.from,best.to]);game.move({from:best.from,to:best.to,promotion:'q'});thinking=false;render()},levelDelay());}
+function levelDelay(){return 450+Math.random()*500}
+function reset(){game.reset();selected=null;history=[];thinking=false;render()}
+document.querySelector('#restart').onclick=reset;document.querySelector('#newGame').onclick=reset;document.querySelector('#humanBtn').onclick=()=>{vsCpu=false;reset()};document.querySelector('#cpuBtn').onclick=()=>{vsCpu=true;reset()};document.querySelector('#flip').onclick=()=>{flipped=!flipped;render()};document.querySelector('#undo').onclick=()=>{if(thinking)return;game.undo();if(vsCpu&&game.turn()==='w')game.undo();history.pop();history.pop();selected=null;render()};document.querySelector('#help').onclick=()=>alert('Select a piece, then select a highlighted destination. Rotate Board changes the view. Computer mode provides a lightweight browser AI.');
+render();
+</script>
+</body></html>

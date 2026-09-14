@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- ================= BASIC PAGE INFO ================= -->
+
+  <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>gaugingmechanism</title>
+
+  <meta
+    name="description"
+    content="bloomtodeath"
+  >
+
+
+  <!-- ================= OPEN GRAPH ================= -->
+
+  <meta property="og:type" content="website">
+
+  <meta
+    property="og:url"
+    content="https://gauge.gay"
+  >
+
+  <meta
+    property="og:description"
+    content="bloomtodeath"
+  >
+
+  <meta
+    property="og:image"
+    content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
+  >
+
+  <meta
+    property="og:image:width"
+    content="200"
+  >
+
+  <meta
+    property="og:image:height"
+    content="500"
+  >
+
+
+  <!-- ================= TWITTER ================= -->
+
+  <meta
+    name="twitter:description"
+    content="i guess"
+  >
+
+  <meta
+    name="twitter:image"
+    content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
+  >
+
+
+  <!-- ================= FONT AWESOME ================= -->
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+
+  <!-- ================= STYLES ================= -->
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+    body {
+      margin: 0;
+
+      min-height: 100vh;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background:
+        radial-gradient(
+          circle at 20% 20%,
+          rgba(150, 70, 255, 0.15),
+          transparent 35%
+        ),
+
+        radial-gradient(
+          circle at 80% 80%,
+          rgba(255, 50, 150, 0.10),
+          transparent 35%
+        ),
+
+        #08080c;
+
+      color: #eee;
+
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+    }
+
+
+    .page {
+      width: 100%;
+
+      max-width: 500px;
+
+      padding: 20px;
+    }
+
+
+    /* ================= MUSIC PLAYER ================= */
+
+    .player {
+
+      position: relative;
+
+      overflow: hidden;
+
+      padding: 24px;
+
+      border-radius: 22px;
+
+      background:
+        rgba(20, 20, 27, 0.82);
+
+      border:
+        1px solid rgba(255, 255, 255, 0.08);
+
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px rgba(255, 255, 255, 0.04);
+
+      backdrop-filter: blur(15px);
+    }
+
+
+    .player::before {
+
+      content: "";
+
+      position: absolute;
+
+      width: 220px;
+      height: 220px;
+
+      top: -130px;
+      right: -100px;
+
+      background: #a855f7;
+
+      opacity: 0.12;
+
+      filter: blur(70px);
+
+      border-radius: 50%;
+    }
+
+
+    .player-top {
+
+      display: flex;
+
+      gap: 18px;
+
+      align-items: center;
+    }
+
+
+    .album-art {
+
+      width: 105px;
+      height: 105px;
+
+      flex-shrink: 0;
+
+      border-radius: 15px;
+
+      object-fit: cover;
+
+      background:
+        linear-gradient(
+          135deg,
+          #a855f7,
+          #ec4899
+        );
+
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.4);
+
+      animation:
+        albumGlow 3s ease-in-out infinite alternate;
+    }
+
+
+    @keyframes albumGlow {
+
+      from {
+        box-shadow:
+          0 8px 25px
+          rgba(168, 85, 247, 0.15);
+      }
+
+      to {
+        box-shadow:
+          0 8px 35px
+          rgba(168, 85, 247, 0.4);
+      }
+
+    }
+
+
+    .track-info {
+      min-width: 0;
+    }
+
+
+    .now-playing {
+
+      margin: 0 0 7px;
+
+      color: #a855f7;
+
+      font-size: 11px;
+
+      font-weight: bold;
+
+      letter-spacing: 2px;
+
+      text-transform: uppercase;
+    }
+
+
+    .track-name {
+
+      margin: 0;
+
+      font-size: 20px;
+
+      font-weight: 700;
+
+      white-space: nowrap;
+
+      overflow: hidden;
+
+      text-overflow: ellipsis;
+    }
+
+
+    .artist-name {
+
+      margin: 6px 0 0;
+
+      color: #999;
+
+      font-size: 14px;
+    }
+
+
+    /* ================= PROGRESS ================= */
+
+    .progress-container {
+
+      margin-top: 25px;
+    }
+
+
+    .progress {
+
+      width: 100%;
+
+      height: 5px;
+
+      appearance: none;
+
+      -webkit-appearance: none;
+
+      background: #2a2a32;
+
+      border-radius: 10px;
+
+      cursor: pointer;
+    }
+
+
+    .progress::-webkit-slider-thumb {
+
+      appearance: none;
+
+      -webkit-appearance: none;
+
+      width: 13px;
+      height: 13px;
+
+      border-radius: 50%;
+
+      border: none;
+
+      background: #fff;
+
+      cursor: pointer;
+
+      box-shadow:
+        0 0 12px
+        rgba(255, 255, 255, 0.5);
+    }
+
+
+    .progress::-moz-range-thumb {
+
+      width: 13px;
+      height: 13px;
+
+      border-radius: 50%;
+
+      border: none;
+
+      background: #fff;
+
+      cursor: pointer;
+    }
+
+
+    .time {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      margin-top: 7px;
+
+      color: #777;
+
+      font-size: 11px;
+    }
+
+
+    /* ================= CONTROLS ================= */
+
+    .controls {
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      gap: 25px;
+
+      margin-top: 18px;
+    }
+
+
+    .control-button {
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      width: 38px;
+      height: 38px;
+
+      border: none;
+
+      border-radius: 50%;
+
+      color: #aaa;
+
+      background: transparent;
+
+      cursor: pointer;
+
+      transition:
+        0.2s ease;
+    }
+
+
+    .control-button:hover {
+
+      color: #fff;
+
+      background:
+        rgba(255, 255, 255, 0.07);
+
+      transform:
+        scale(1.08);
+    }
+
+
+    .play-button {
+
+      width: 52px;
+      height: 52px;
+
+      color: white;
+
+      background: #a855f7;
+
+      box-shadow:
+        0 8px 25px
+        rgba(168, 85, 247, 0.35);
+    }
+
+
+    .play-button:hover {
+
+      background: #b66aff;
+
+      box-shadow:
+        0 10px 30px
+        rgba(168, 85, 247, 0.5);
+    }
+
+
+    /* ================= VOLUME ================= */
+
+    .volume {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      margin-top: 20px;
+
+      color: #777;
+    }
+
+
+    .volume i {
+      width: 15px;
+    }
+
+
+    .volume input {
+
+      flex: 1;
+
+      accent-color: #a855f7;
+
+      cursor: pointer;
+    }
+
+
+    /* ================= LAST.FM ================= */
+
+    .lastfm {
+
+      margin-top: 15px;
+
+      padding: 20px;
+
+      border-radius: 18px;
+
+      background:
+        rgba(20, 20, 27, 0.7);
+
+      border:
+        1px solid rgba(255, 255, 255, 0.06);
+
+      text-align: center;
+
+      backdrop-filter: blur(10px);
+    }
+
+
+    #playState {
+
+      margin: 0 0 15px;
+
+      font-size: 12px;
+
+      letter-spacing: 1.5px;
+
+      text-transform: uppercase;
+
+      color: #999;
+    }
+
+
+    #widget img {
+
+      display: block;
+
+      width: 100px;
+      height: 100px;
+
+      margin: 0 auto 12px;
+
+      border-radius: 12px;
+
+      object-fit: cover;
+
+      background: #18181f;
+
+      box-shadow:
+        0 8px 25px
+        rgba(0, 0, 0, 0.35);
+
+      transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+
+    #widget img:hover {
+
+      transform:
+        scale(1.04);
+
+      box-shadow:
+        0 10px 30px
+        rgba(168, 85, 247, 0.25);
+    }
+
+
+    #widget h3 {
+
+      margin:
+        12px 0 4px;
+
+      font-size: 17px;
+    }
+
+
+    #widget p {
+
+      margin:
+        3px 0;
+
+      color: #888;
+
+      font-size: 13px;
+    }
+
+
+    .contact-link {
+
+      display: block;
+
+      margin-top: 15px;
+
+      color: #666;
+
+      font-size: 11px;
+    }
+
+
+    .contact-link a {
+
+      color: #888;
+
+      text-decoration: none;
+    }
+
+
+    .contact-link a:hover {
+
+      color: #a855f7;
+    }
+
+
+    .hidden {
+      display: none;
+    }
+
+
+    /* ================= MOBILE ================= */
+
+    @media (max-width: 450px) {
+
+      .page {
+        padding: 12px;
+      }
+
+
+      .player {
+        padding: 18px;
+      }
+
+
+      .album-art {
+
+        width: 85px;
+        height: 85px;
+      }
+
+
+      .track-name {
+        font-size: 17px;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <main class="page">
+
+
+    <!-- =====================================================
+         MUSIC PLAYER
+         ===================================================== -->
+
+    <div class="player">
+
+
+      <div class="player-top">
+
+
+        <!-- Local fallback/player artwork -->
+
+        <img
+          id="playerArt"
+          class="album-art"
+          src="/images/gaugehs.png"
+          alt="Album Art"
+        >
+
+
+        <div class="track-info">
+
+
+          <p class="now-playing">
+
+            <i class="fa-solid fa-music"></i>
+
+            <span id="playerStatus">
+              Now Playing
+            </span>
+
+          </p>
+
+
+          <h1
+            id="playerTrack"
+            class="track-name"
+          >
+            Wipe Yo Nose
+          </h1>
+
+
+          <p
+            id="playerArtist"
+            class="artist-name"
+          >
+            slayr, ezcodylee
+          </p>
+
+
+        </div>
+
+      </div>
+
+
+      <!-- Progress -->
+
+      <div class="progress-container">
+
+
+        <input
+          id="progress"
+          class="progress"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+        >
+
+
+        <div class="time">
+
+          <span id="currentTime">
+            0:00
+          </span>
+
+          <span id="duration">
+            0:00
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- Controls -->
+
+      <div class="controls">
+
+
+        <button
+          class="control-button"
+          id="restartButton"
+          title="Restart"
+        >
+
+          <i class="fa-solid fa-rotate-left"></i>
+
+        </button>
+
+
+        <button
+          class="control-button play-button"
+          id="playButton"
+          title="Play / Pause"
+        >
+
+          <i class="fa-solid fa-play"></i>
+
+        </button>
+
+
+        <button
+          class="control-button"
+          id="muteButton"
+          title="Mute"
+        >
+
+          <i class="fa-solid fa-volume-high"></i>
+
+        </button>
+
+
+      </div>
+
+
+      <!-- Volume -->
+
+      <div class="volume">
+
+        <i class="fa-solid fa-volume-low"></i>
+
+
+        <input
+          id="volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="1"
+        >
+
+
+        <i class="fa-solid fa-volume-high"></i>
+
+      </div>
+
+
+      <!-- Actual Music -->
+
+      <audio
+        id="music"
+        autoplay
+        loop
+        preload="auto"
+      >
+
+        <source
+          src="/music/Wipe Yo Nose - slayr, ezcodylee.mp3"
+          type="audio/mpeg"
+        >
+
+      </audio>
+
+
+    </div>
+
+
+
+    <!-- =====================================================
+         LAST.FM WIDGET
+         ===================================================== -->
+
+    <div class="lastfm">
+
+
+      <div id="widget">
+
+
+        <h2 id="playState">
+          Last played was
+        </h2>
+
+
+        <p id="loading">
+          Loading...
+        </p>
+
+
+      </div>
+
+
+      <p class="contact-link">
+
+
+        <i class="fa-brands fa-lastfm fa-fw"></i>
+
+
+        <a
+          id="lastfmLink"
+          href="https://www.last.fm/user/robloxusername"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Last.fm
+        </a>
+
+
+        &nbsp;|&nbsp;
+
+
+        <a
+          href="https://www.last.fm/api/show/user.getRecentTracks"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Powered by Last.fm API
+        </a>
+
+
+      </p>
+
+
+    </div>
+
+
+  </main>
+
+
+
+  <!-- =====================================================
+       MUSIC PLAYER JAVASCRIPT
+       ===================================================== -->
+
+  <script>
+
+    const music =
+      document.getElementById("music");
+
+    const playButton =
+      document.getElementById("playButton");
+
+    const restartButton =
+      document.getElementById("restartButton");
+
+    const muteButton =
+      document.getElementById("muteButton");
+
+    const progress =
+      document.getElementById("progress");
+
+    const volume =
+      document.getElementById("volume");
+
+    const currentTime =
+      document.getElementById("currentTime");
+
+    const duration =
+      document.getElementById("duration");
+
+
+    function formatTime(seconds) {
+
+      if (!isFinite(seconds)) {
+        return "0:00";
+      }
+
+      const minutes =
+        Math.floor(seconds / 60);
+
+      const secs =
+        Math.floor(seconds % 60);
+
+      return (
+        minutes +
+        ":" +
+        String(secs).padStart(2, "0")
+      );
+    }
+
+
+    function updatePlayButton() {
+
+      if (music.paused) {
+
+        playButton.innerHTML =
+          '<i class="fa-solid fa-play"></i>';
+
+      } else {
+
+        playButton.innerHTML =
+          '<i class="fa-solid fa-pause"></i>';
+
+      }
+    }
+
+
+    /* Play / Pause */
+
+    playButton.addEventListener(
+      "click",
+      () => {
+
+        if (music.paused) {
+
+          music.play();
+
+        } else {
+
+          music.pause();
+
+        }
+
+      }
+    );
+
+
+    /* Restart */
+
+    restartButton.addEventListener(
+      "click",
+      () => {
+
+        music.currentTime = 0;
+
+        music.play();
+
+      }
+    );
+
+
+    /* Audio duration */
+
+    music.addEventListener(
+      "loadedmetadata",
+      () => {
+
+        duration.textContent =
+          formatTime(music.duration);
+
+      }
+    );
+
+
+    /* Progress */
+
+    music.addEventListener(
+      "timeupdate",
+      () => {
+
+        if (music.duration) {
+
+          progress.value =
+            (
+              music.currentTime /
+              music.duration
+            ) * 100;
+
+        }
+
+
+        currentTime.textContent =
+          formatTime(
+            music.currentTime
+          );
+
+      }
+    );
+
+
+    /* Seek */
+
+    progress.addEventListener(
+      "input",
+      () => {
+
+        if (music.duration) {
+
+          music.currentTime =
+            (
+              progress.value / 100
+            ) * music.duration;
+
+        }
+
+      }
+    );
+
+
+    /* Volume */
+
+    volume.addEventListener(
+      "input",
+      () => {
+
+        music.volume =
+          volume.value;
+
+
+        if (music.volume === 0) {
+
+          muteButton.innerHTML =
+            '<i class="fa-solid fa-volume-xmark"></i>';
+
+        } else {
+
+          muteButton.innerHTML =
+            '<i class="fa-solid fa-volume-high"></i>';
+
+        }
+
+      }
+    );
+
+
+    /* Mute */
+
+    muteButton.addEventListener(
+      "click",
+      () => {
+
+        music.muted =
+          !music.muted;
+
+
+        if (music.muted) {
+
+          muteButton.innerHTML =
+            '<i class="fa-solid fa-volume-xmark"></i>';
+
+        } else {
+
+          muteButton.innerHTML =
+            '<i class="fa-solid fa-volume-high"></i>';
+
+        }
+
+      }
+    );
+
+
+    music.addEventListener(
+      "play",
+      updatePlayButton
+    );
+
+
+    music.addEventListener(
+      "pause",
+      updatePlayButton
+    );
+
+
+    /* ================= AUTOPLAY ================= */
+
+    music.volume = 1;
+
+
+    music.play().catch(() => {
+
+      console.log(
+        "Autoplay blocked. Waiting for interaction."
+      );
+
+
+      const startMusic = () => {
+
+        music.play().catch(() => {});
+
+      };
+
+
+      document.addEventListener(
+        "click",
+        startMusic,
+        { once: true }
+      );
+
+
+      document.addEventListener(
+        "keydown",
+        startMusic,
+        { once: true }
+      );
+
+
+      document.addEventListener(
+        "touchstart",
+        startMusic,
+        { once: true }
+      );
+
+    });
+
+  </script>
+
+
+
+  <!-- =====================================================
+       OFFICIAL LAST.FM API
+       ===================================================== -->
+
+  <script>
+
+
+    /*
+     * ======================================================
+     * LAST.FM CONFIG
+     * ======================================================
+     */
+
+
+    const LASTFM_USERNAME =
+      "robloxusername";
+
+
+    /*
+     * PUT YOUR LAST.FM API KEY HERE.
+     *
+     * Example:
+     *
+     * const LASTFM_API_KEY = "123456789abcdef...";
+     *
+     */
+
+    const LASTFM_API_KEY =
+      "d339f5d50abad1e0945bdb3f0c3f6bae";
+
+
+    /*
+     * Last.fm officially documents user.getRecentTracks
+     * as the endpoint for recent/current listening.
+     *
+     * limit=1 means we only ask for the latest track.
+     */
+
+    const LASTFM_API =
+      "https://ws.audioscrobbler.com/2.0/";
+
+
+    /*
+     * How often to check for a new track.
+     *
+     * 60 seconds is plenty for a personal status page.
+     */
+
+    const REFRESH_INTERVAL =
+      60000;
+
+
+
+    /* =====================================================
+       DOM ELEMENTS
+       ===================================================== */
+
+    const widget =
+      document.getElementById("widget");
+
+    const loading =
+      document.getElementById("loading");
+
+    const playState =
+      document.getElementById("playState");
+
+    const lastfmLink =
+      document.getElementById("lastfmLink");
+
+    const playerArt =
+      document.getElementById("playerArt");
+
+    const playerTrack =
+      document.getElementById("playerTrack");
+
+    const playerArtist =
+      document.getElementById("playerArtist");
+
+    const playerStatus =
+      document.getElementById("playerStatus");
+
+
+
+    /* =====================================================
+       FALLBACK ART
+       ===================================================== */
+
+    const FALLBACK_ART =
+      "/images/gaugehs.png";
+
+
+
+    /* =====================================================
+       GET IMAGE URL
+       ===================================================== */
+
+    function getImageUrls(track) {
+
+      if (!track.image) {
+        return [];
+      }
+
+
+      /*
+       * Last.fm normally provides:
+       *
+       * small
+       * medium
+       * large
+       * extralarge
+       *
+       * We reverse the array so we try the biggest
+       * available artwork first.
+       */
+
+      return track.image
+
+        .map(image =>
+          image &&
+          image["#text"]
+        )
+
+        .filter(url =>
+          url &&
+          url.trim() !== ""
+        )
+
+        .reverse();
+
+    }
+
+
+
+    /* =====================================================
+       LOAD ARTWORK SAFELY
+       ===================================================== */
+
+    function setArtwork(track) {
+
+      const urls =
+        getImageUrls(track);
+
+
+      /*
+       * Always start with our local fallback.
+       *
+       * This means a broken Last.fm image can never
+       * leave the page showing the browser's broken-image
+       * icon.
+       */
+
+      playerArt.src =
+        FALLBACK_ART;
+
+
+      let index = 0;
+
+
+      function tryNext() {
+
+        if (index >= urls.length) {
+
+          playerArt.src =
+            FALLBACK_ART;
+
+          return;
+
+        }
+
+
+        const image =
+          new Image();
+
+
+        image.onload = () => {
+
+          playerArt.src =
+            urls[index];
+
+        };
+
+
+        image.onerror = () => {
+
+          index++;
+
+          tryNext();
+
+        };
+
+
+        image.src =
+          urls[index];
+
+      }
+
+
+      tryNext();
+
+    }
+
+
+
+    /* =====================================================
+       CLEAR OLD LAST.FM TRACK
+       ===================================================== */
+
+    function clearTrackInfo() {
+
+      const oldElements =
+        widget.querySelectorAll(
+          ".lastfm-art, .lastfm-name, .lastfm-artist, .lastfm-album"
+        );
+
+
+      oldElements.forEach(
+        element => element.remove()
+      );
+
+    }
+
+
+
+    /* =====================================================
+       FETCH LAST.FM
+       ===================================================== */
+
+    async function updateLastFM() {
+
+
+      /*
+       * Make sure the user remembered the API key.
+       */
+
+      if (
+        !LASTFM_API_KEY ||
+        LASTFM_API_KEY ===
+        "YOUR_LASTFM_API_KEY"
+      ) {
+
+        playState.innerText =
+          "Last.fm API key required";
+
+        loading.innerText =
+          "Add your API key to the HTML.";
+
+        return;
+
+      }
+
+
+      try {
+
+
+        /*
+         * URLSearchParams automatically handles
+         * usernames and API keys safely.
+         */
+
+        const params =
+          new URLSearchParams({
+
+            method:
+              "user.getRecentTracks",
+
+            user:
+              LASTFM_USERNAME,
+
+            api_key:
+              LASTFM_API_KEY,
+
+            limit:
+              "1",
+
+            format:
+              "json"
+
+          });
+
+
+        const response =
+          await fetch(
+            LASTFM_API + "?" + params.toString()
+          );
+
+
+        if (!response.ok) {
+
+          throw new Error(
+            "Last.fm HTTP error " +
+            response.status
+          );
+
+        }
+
+
+        const data =
+          await response.json();
+
+
+        console.log(
+          "Last.fm response:",
+          data
+        );
+
+
+        /*
+         * Last.fm can return an error object.
+         */
+
+        if (data.error) {
+
+          throw new Error(
+            "Last.fm " +
+            data.error +
+            ": " +
+            data.message
+          );
+
+        }
+
+
+        const tracks =
+          data.recenttracks &&
+          data.recenttracks.track;
+
+
+        if (!tracks) {
+
+          throw new Error(
+            "No recent tracks returned."
+          );
+
+        }
+
+
+        /*
+         * When limit=1, Last.fm can still represent
+         * the result as an array. Handle both cases
+         * just in case.
+         */
+
+        const track =
+          Array.isArray(tracks)
+            ? tracks[0]
+            : tracks;
+
+
+        if (!track) {
+
+          throw new Error(
+            "No track found."
+          );
+
+        }
+
+
+
+        /* =================================================
+           TRACK INFORMATION
+           ================================================= */
+
+        const trackName =
+          track.name ||
+          "Unknown Track";
+
+
+        const artistName =
+          track.artist &&
+          track.artist["#text"]
+            ? track.artist["#text"]
+            : "Unknown Artist";
+
+
+        const albumName =
+          track.album &&
+          track.album["#text"]
+            ? track.album["#text"]
+            : "";
+
+
+
+        /* =================================================
+           NOW PLAYING
+           ================================================= */
+
+        const isNowPlaying =
+          track["@attr"] &&
+          (
+            track["@attr"].nowplaying === true ||
+            track["@attr"].nowplaying === "true"
+          );
+
+
+
+        /* =================================================
+           UPDATE PLAYER
+           ================================================= */
+
+        playerTrack.innerText =
+          trackName;
+
+
+        playerArtist.innerText =
+          artistName;
+
+
+        playerStatus.innerText =
+          isNowPlaying
+            ? "Now Playing"
+            : "Last Played";
+
+
+        setArtwork(track);
+
+
+
+        /* =================================================
+           UPDATE LAST.FM WIDGET
+           ================================================= */
+
+        clearTrackInfo();
+
+
+        const art =
+          document.createElement("img");
+
+
+        art.className =
+          "lastfm-art";
+
+
+        art.alt =
+          "Album artwork";
+
+
+        art.src =
+          FALLBACK_ART;
+
+
+        /*
+         * Same safe artwork system for the Last.fm card.
+         */
+
+        const imageUrls =
+          getImageUrls(track);
+
+
+        let imageIndex = 0;
+
+
+        function tryLastFMImage() {
+
+          if (
+            imageIndex >=
+            imageUrls.length
+          ) {
+
+            art.src =
+              FALLBACK_ART;
+
+            return;
+
+          }
+
+
+          const test =
+            new Image();
+
+
+          test.onload = () => {
+
+            art.src =
+              imageUrls[imageIndex];
+
+          };
+
+
+          test.onerror = () => {
+
+            imageIndex++;
+
+            tryLastFMImage();
+
+          };
+
+
+          test.src =
+            imageUrls[imageIndex];
+
+        }
+
+
+        tryLastFMImage();
+
+
+        widget.appendChild(art);
+
+
+
+        /* Song */
+
+        const name =
+          document.createElement("h3");
+
+
+        name.className =
+          "lastfm-name";
+
+
+        name.innerText =
+          trackName;
+
+
+        widget.appendChild(name);
+
+
+
+        /* Artist */
+
+        const artist =
+          document.createElement("p");
+
+
+        artist.className =
+          "lastfm-artist";
+
+
+        artist.innerText =
+          artistName;
+
+
+        widget.appendChild(artist);
+
+
+
+        /* Album */
+
+        if (albumName) {
+
+          const album =
+            document.createElement("p");
+
+
+          album.className =
+            "lastfm-album";
+
+
+          album.innerText =
+            albumName;
+
+
+          widget.appendChild(album);
+
+        }
+
+
+
+        /* =================================================
+           LAST.FM LINK
+           ================================================= */
+
+        lastfmLink.href =
+          "https://www.last.fm/user/" +
+          encodeURIComponent(
+            LASTFM_USERNAME
+          );
+
+
+
+        /* =================================================
+           STATUS
+           ================================================= */
+
+        playState.innerText =
+          isNowPlaying
+            ? "Now Playing"
+            : "Last Played";
+
+
+        loading.classList.add(
+          "hidden"
+        );
+
+
+      } catch (error) {
+
+
+        console.error(
+          "Last.fm error:",
+          error
+        );
+
+
+        playState.innerText =
+          "Last.fm unavailable";
+
+
+        loading.innerText =
+          error.message ||
+          "Couldn't load Last.fm.";
+
+
+        loading.classList.remove(
+          "hidden"
+        );
+
+      }
+
+    }
+
+
+
+    /* =====================================================
+       INITIAL LOAD
+       ===================================================== */
+
+    updateLastFM();
+
+
+
+    /*
+     * Check again every 60 seconds.
+     *
+     * This lets the page update when the Last.fm user
+     * starts listening to another song.
+     */
+
+    setInterval(
+      updateLastFM,
+      REFRESH_INTERVAL
+    );
+
+
+  </script>
+
+
+</body>
+
+</html>

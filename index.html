@@ -55,7 +55,6 @@
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   >
 
-
   <style>
 
     * {
@@ -91,9 +90,7 @@
     }
 
 
-    /* =========================
-       RAIN BACKGROUND
-       ========================= */
+    /* RAIN BACKGROUND */
 
     #rainBackground {
       position: fixed;
@@ -113,8 +110,6 @@
     }
 
 
-    /* Dark overlay */
-
     .background-overlay {
       position: fixed;
 
@@ -128,9 +123,7 @@
     }
 
 
-    /* =========================
-       MUSIC
-       ========================= */
+    /* MUSIC */
 
     .music {
       position: relative;
@@ -150,6 +143,29 @@
       align-items: center;
 
       text-align: center;
+    }
+
+
+    /* TELEGRAM */
+
+    .telegram {
+      margin-bottom: 15px;
+
+      color: #777;
+
+      font-size: 14px;
+
+      text-decoration: none;
+
+      transition: color 0.2s ease;
+
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+
+    .telegram:hover {
+      color: #fff;
     }
 
 
@@ -258,9 +274,7 @@
 <body>
 
 
-  <!-- =========================
-       RAIN VIDEO
-       ========================= -->
+  <!-- RAIN VIDEO -->
 
   <video
     id="rainBackground"
@@ -282,11 +296,28 @@
   <div class="background-overlay"></div>
 
 
-  <!-- =========================
-       MUSIC
-       ========================= -->
+  <!-- MUSIC -->
 
   <main class="music">
+
+
+    <!-- TELEGRAM -->
+
+    <a
+      class="telegram"
+      href="https://t.me/carboxymethylcellulose"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+
+      <i class="fa-brands fa-telegram"></i>
+
+      carboxymethylcellulose
+
+    </a>
+
+
+    <!-- ALBUM ART -->
 
     <img
       id="albumArt"
@@ -330,10 +361,6 @@
 
   <script>
 
-    /* =========================
-       RAIN VIDEO
-       ========================= */
-
     const rain =
       document.getElementById("rainBackground");
 
@@ -357,10 +384,6 @@
       }
     );
 
-
-    /* =========================
-       LAST.FM
-       ========================= */
 
     async function updateLastFM() {
 
@@ -418,11 +441,6 @@
         }
 
 
-        /*
-         * Last.fm can return either an array
-         * or a single object.
-         */
-
         const track =
           Array.isArray(tracks)
             ? tracks[0]
@@ -445,14 +463,10 @@
         }
 
 
-        /* TRACK */
-
         trackElement.textContent =
           track.name ||
           "unknown track";
 
-
-        /* ARTIST */
 
         artistElement.textContent =
           track.artist?.["#text"] ||
@@ -460,19 +474,12 @@
           "unknown artist";
 
 
-        /* ALBUM ART */
-
         const images =
           track.image || [];
 
 
         let albumImage = "";
 
-
-        /*
-         * Try every image Last.fm gives us,
-         * from largest to smallest.
-         */
 
         const preferredSizes = [
           "mega",
@@ -510,11 +517,6 @@
         }
 
 
-        /*
-         * Fallback: just use the last
-         * non-empty image Last.fm gave us.
-         */
-
         if (!albumImage) {
 
           const fallback =
@@ -538,20 +540,10 @@
 
         if (albumImage) {
 
-          console.log(
-            "Album artwork:",
-            albumImage
-          );
-
-
           albumArtElement.src =
             albumImage;
 
         } else {
-
-          console.warn(
-            "Last.fm did not provide album artwork."
-          );
 
           albumArtElement.src =
             "/images/gaugeFULL.png";
@@ -569,10 +561,8 @@
         trackElement.textContent =
           "couldn't load last.fm";
 
-
         artistElement.textContent =
           "";
-
 
         albumArtElement.src =
           "/images/gaugeFULL.png";
@@ -584,10 +574,6 @@
 
     updateLastFM();
 
-
-    /*
-     * Check for a new song every 30 seconds.
-     */
 
     setInterval(
       updateLastFM,

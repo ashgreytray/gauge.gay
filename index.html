@@ -23,8 +23,6 @@
     content="bloomtodeath"
   >
 
-  <!-- Open Graph -->
-
   <meta property="og:type" content="website">
 
   <meta
@@ -42,11 +40,15 @@
     content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
   >
 
-  <meta property="og:image:width" content="200">
-  <meta property="og:image:height" content="500">
+  <meta
+    property="og:image:width"
+    content="200"
+  >
 
-
-  <!-- Font Awesome -->
+  <meta
+    property="og:image:height"
+    content="500"
+  >
 
   <link
     rel="stylesheet"
@@ -60,14 +62,12 @@
       box-sizing: border-box;
     }
 
-
     html,
     body {
       width: 100%;
       height: 100%;
       margin: 0;
     }
-
 
     body {
       min-height: 100vh;
@@ -91,20 +91,23 @@
     }
 
 
-    /* ================= BACKGROUND VIDEO ================= */
+    /* =========================
+       RAIN BACKGROUND
+       ========================= */
 
-    .background-video {
+    #rainBackground {
       position: fixed;
 
-      top: 0;
-      left: 0;
+      inset: 0;
 
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
 
       object-fit: cover;
 
-      z-index: -2;
+      background: #000;
+
+      z-index: 0;
 
       pointer-events: none;
     }
@@ -117,17 +120,23 @@
 
       inset: 0;
 
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.35);
 
-      z-index: -1;
+      z-index: 1;
 
       pointer-events: none;
     }
 
 
-    /* ================= MUSIC ================= */
+    /* =========================
+       MUSIC
+       ========================= */
 
     .music {
+      position: relative;
+
+      z-index: 2;
+
       width: 100%;
 
       max-width: 500px;
@@ -158,9 +167,6 @@
       display: block;
 
       margin-bottom: 20px;
-
-      box-shadow:
-        0 10px 40px rgba(0, 0, 0, 0.5);
     }
 
 
@@ -189,7 +195,7 @@
     .artist {
       margin-top: 5px;
 
-      color: #ccc;
+      color: #aaa;
 
       font-size: 16px;
 
@@ -209,16 +215,16 @@
     .lastfm {
       margin-top: 15px;
 
-      color: #bbb;
+      color: #777;
 
       font-size: 14px;
 
       text-decoration: none;
 
+      transition: color 0.2s ease;
+
       text-shadow:
         0 2px 10px rgba(0, 0, 0, 0.8);
-
-      transition: color 0.2s ease;
     }
 
 
@@ -227,8 +233,6 @@
     }
 
 
-    /* ================= MOBILE ================= */
-
     @media (max-width: 500px) {
 
       .album-art {
@@ -236,11 +240,9 @@
         height: 220px;
       }
 
-
       .track {
         font-size: 19px;
       }
-
 
       .artist {
         font-size: 14px;
@@ -256,34 +258,40 @@
 <body>
 
 
-  <!-- ================= BACKGROUND ================= -->
+  <!-- =========================
+       RAIN VIDEO
+       ========================= -->
 
   <video
-    class="background-video"
+    id="rainBackground"
     autoplay
     muted
     loop
     playsinline
     preload="auto"
   >
+
     <source
       src="/rain-bg.mp4"
       type="video/mp4"
     >
+
   </video>
 
 
   <div class="background-overlay"></div>
 
 
-  <!-- ================= MUSIC ================= -->
+  <!-- =========================
+       MUSIC
+       ========================= -->
 
   <main class="music">
 
     <img
       id="albumArt"
       class="album-art"
-      src="/images/gaugehs.png"
+      src="/images/gaugeFULL.png"
       alt="Album artwork"
     >
 
@@ -310,14 +318,49 @@
       target="_blank"
       rel="noopener noreferrer"
     >
+
       <i class="fa-brands fa-lastfm"></i>
+
       robloxusername
+
     </a>
 
   </main>
 
 
   <script>
+
+    /* =========================
+       RAIN VIDEO
+       ========================= */
+
+    const rain =
+      document.getElementById("rainBackground");
+
+
+    rain.addEventListener(
+      "error",
+      () => {
+        console.error(
+          "rain-bg.mp4 could not be loaded."
+        );
+      }
+    );
+
+
+    rain.addEventListener(
+      "canplay",
+      () => {
+        console.log(
+          "rain-bg.mp4 loaded successfully."
+        );
+      }
+    );
+
+
+    /* =========================
+       LAST.FM
+       ========================= */
 
     async function updateLastFM() {
 
@@ -334,11 +377,22 @@
       try {
 
         const response =
-          await fetch("/api/lastfm");
+          await fetch(
+            "/api/lastfm",
+            {
+              cache: "no-store"
+            }
+          );
 
 
         const data =
           await response.json();
+
+
+        console.log(
+          "Last.fm response:",
+          data
+        );
 
 
         if (!response.ok) {
@@ -355,7 +409,27 @@
           data?.recenttracks?.track;
 
 
-        if (!tracks || tracks.length === 0) {
+        if (!tracks) {
+
+          throw new Error(
+            "Last.fm returned no tracks."
+          );
+
+        }
+
+
+        /*
+         * Last.fm can return either an array
+         * or a single object.
+         */
+
+        const track =
+          Array.isArray(tracks)
+            ? tracks[0]
+            : tracks;
+
+
+        if (!track) {
 
           trackElement.textContent =
             "nothing scrobbled";
@@ -364,65 +438,130 @@
             "";
 
           albumArtElement.src =
-            "/images/gaugehs.png";
+            "/images/gaugeFULL.png";
 
           return;
 
         }
 
 
-        const track =
-          tracks[0];
-
+        /* TRACK */
 
         trackElement.textContent =
           track.name ||
           "unknown track";
 
 
+        /* ARTIST */
+
         artistElement.textContent =
           track.artist?.["#text"] ||
+          track.artist?.name ||
           "unknown artist";
 
+
+        /* ALBUM ART */
 
         const images =
           track.image || [];
 
 
-        const albumImage =
-
-          images.find(
-            image =>
-              image.size === "extralarge"
-          )?.["#text"]
-
-          ||
-
-          images.find(
-            image =>
-              image.size === "large"
-          )?.["#text"]
-
-          ||
-
-          images.find(
-            image =>
-              image.size === "medium"
-          )?.["#text"];
+        let albumImage = "";
 
 
-        if (albumImage) {
+        /*
+         * Try every image Last.fm gives us,
+         * from largest to smallest.
+         */
 
-          albumArtElement.src =
-            albumImage;
+        const preferredSizes = [
+          "mega",
+          "extralarge",
+          "large",
+          "medium",
+          "small"
+        ];
+
+
+        for (
+          const size of preferredSizes
+        ) {
+
+          const image =
+            images.find(
+              img =>
+                img.size === size &&
+                img["#text"]
+            );
+
+
+          if (
+            image &&
+            image["#text"]
+          ) {
+
+            albumImage =
+              image["#text"];
+
+            break;
+
+          }
 
         }
 
 
+        /*
+         * Fallback: just use the last
+         * non-empty image Last.fm gave us.
+         */
+
+        if (!albumImage) {
+
+          const fallback =
+            [...images]
+              .reverse()
+              .find(
+                img =>
+                  img["#text"]
+              );
+
+
+          if (fallback) {
+
+            albumImage =
+              fallback["#text"];
+
+          }
+
+        }
+
+
+        if (albumImage) {
+
+          console.log(
+            "Album artwork:",
+            albumImage
+          );
+
+
+          albumArtElement.src =
+            albumImage;
+
+        } else {
+
+          console.warn(
+            "Last.fm did not provide album artwork."
+          );
+
+          albumArtElement.src =
+            "/images/gaugeFULL.png";
+
+        }
+
       } catch (error) {
 
         console.error(
-          "Last.fm:",
+          "Last.fm error:",
           error
         );
 
@@ -436,7 +575,7 @@
 
 
         albumArtElement.src =
-          "/images/gaugehs.png";
+          "/images/gaugeFULL.png";
 
       }
 
@@ -446,7 +585,9 @@
     updateLastFM();
 
 
-    // Check Last.fm every 30 seconds
+    /*
+     * Check for a new song every 30 seconds.
+     */
 
     setInterval(
       updateLastFM,

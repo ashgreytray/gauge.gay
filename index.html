@@ -5,55 +5,764 @@
   <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>gaugingmechanism</title>
   <meta name="description" content="bloomtodeath">
 
-  <!-- Open Graph / Facebook / LinkedIn / Discord / Slack Embeds -->
-  <meta property="og:type" content="gaugingmechanism">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://gauge.gay">
   <meta property="og:description" content="bloomtodeath">
   <meta property="og:image" content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif">
   <meta property="og:image:width" content="200">
   <meta property="og:image:height" content="500">
 
-  <!-- Twitter Card Embeds -->
+  <!-- Twitter Card -->
   <meta name="twitter:description" content="i guess">
   <meta name="twitter:image" content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif">
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background:
+        radial-gradient(circle at 20% 20%, rgba(150, 70, 255, 0.15), transparent 35%),
+        radial-gradient(circle at 80% 80%, rgba(255, 50, 150, 0.10), transparent 35%),
+        #08080c;
+
+      color: #eee;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+    }
+
+    /* ---------------- Music Player ---------------- */
+
+    .player {
+      position: relative;
+      overflow: hidden;
+
+      padding: 24px;
+      border-radius: 22px;
+
+      background: rgba(20, 20, 27, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px rgba(255, 255, 255, 0.04);
+
+      backdrop-filter: blur(15px);
+    }
+
+    .player::before {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      top: -130px;
+      right: -100px;
+
+      background: #a855f7;
+      opacity: 0.12;
+      filter: blur(70px);
+      border-radius: 50%;
+    }
+
+    .player-top {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .album-art {
+      width: 105px;
+      height: 105px;
+      flex-shrink: 0;
+
+      border-radius: 15px;
+      object-fit: cover;
+
+      background: linear-gradient(
+        135deg,
+        #a855f7,
+        #ec4899
+      );
+
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+
+      animation: albumGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes albumGlow {
+      from {
+        box-shadow: 0 8px 25px rgba(168, 85, 247, 0.15);
+      }
+
+      to {
+        box-shadow: 0 8px 35px rgba(168, 85, 247, 0.4);
+      }
+    }
+
+    .track-info {
+      min-width: 0;
+    }
+
+    .now-playing {
+      margin: 0 0 7px;
+
+      color: #a855f7;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .track-name {
+      margin: 0;
+
+      font-size: 20px;
+      font-weight: 700;
+
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist-name {
+      margin: 6px 0 0;
+
+      color: #999;
+      font-size: 14px;
+    }
+
+    /* ---------------- Progress Bar ---------------- */
+
+    .progress-container {
+      margin-top: 25px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 5px;
+
+      appearance: none;
+      -webkit-appearance: none;
+
+      background: #2a2a32;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .progress::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+
+      width: 13px;
+      height: 13px;
+
+      border-radius: 50%;
+      border: none;
+
+      background: #fff;
+      cursor: pointer;
+
+      box-shadow: 0 0 12px rgba(255,255,255,0.5);
+    }
+
+    .progress::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+
+      border-radius: 50%;
+      border: none;
+
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .time {
+      display: flex;
+      justify-content: space-between;
+
+      margin-top: 7px;
+
+      color: #777;
+      font-size: 11px;
+    }
+
+    /* ---------------- Controls ---------------- */
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+
+      margin-top: 18px;
+    }
+
+    .control-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: 38px;
+      height: 38px;
+
+      border: none;
+      border-radius: 50%;
+
+      color: #aaa;
+      background: transparent;
+
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .control-button:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.07);
+      transform: scale(1.08);
+    }
+
+    .play-button {
+      width: 52px;
+      height: 52px;
+
+      color: white;
+      background: #a855f7;
+
+      box-shadow: 0 8px 25px rgba(168, 85, 247, 0.35);
+    }
+
+    .play-button:hover {
+      background: #b66aff;
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.5);
+    }
+
+    /* ---------------- Volume ---------------- */
+
+    .volume {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      margin-top: 20px;
+      color: #777;
+    }
+
+    .volume i {
+      width: 15px;
+    }
+
+    .volume input {
+      flex: 1;
+      accent-color: #a855f7;
+      cursor: pointer;
+    }
+
+    /* ---------------- Last.fm Widget ---------------- */
+
+    .lastfm {
+      margin-top: 15px;
+      padding: 20px;
+
+      border-radius: 18px;
+
+      background: rgba(20, 20, 27, 0.7);
+      border: 1px solid rgba(255,255,255,0.06);
+
+      text-align: center;
+
+      backdrop-filter: blur(10px);
+    }
+
+    .lastfm h2 {
+      margin: 0 0 15px;
+
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+
+      color: #999;
+    }
+
+    #widget img {
+      width: 100px;
+      height: 100px;
+
+      border-radius: 12px;
+
+      object-fit: cover;
+
+      box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+    }
+
+    #widget h3 {
+      margin: 12px 0 4px;
+      font-size: 17px;
+    }
+
+    #widget p {
+      margin: 3px 0;
+      color: #888;
+      font-size: 13px;
+    }
+
+    .contact-link {
+      display: block;
+      margin-top: 15px;
+
+      color: #666;
+      font-size: 11px;
+    }
+
+    .contact-link a {
+      color: #888;
+      text-decoration: none;
+    }
+
+    .contact-link a:hover {
+      color: #a855f7;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ---------------- Mobile ---------------- */
+
+    @media (max-width: 450px) {
+      .page {
+        padding: 12px;
+      }
+
+      .player {
+        padding: 18px;
+      }
+
+      .album-art {
+        width: 85px;
+        height: 85px;
+      }
+
+      .track-name {
+        font-size: 17px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  <!-- Background Music -->
-  <audio id="music" autoplay loop>
-    <source src="/music/Wipe Yo Nose - slayr, ezcodylee.mp3" type="audio/mpeg">
-  </audio>
+  <main class="page">
+
+    <!-- ================= MUSIC PLAYER ================= -->
+
+    <div class="player">
+
+      <div class="player-top">
+
+        <!-- Replace this with your own album artwork if you want -->
+        <img
+          class="album-art"
+          src="/images/gaugehs.png"
+          alt="Album Art"
+        >
+
+        <div class="track-info">
+          <p class="now-playing">
+            <i class="fa-solid fa-music"></i>
+            Now Playing
+          </p>
+
+          <h1 class="track-name">
+            Wipe Yo Nose
+          </h1>
+
+          <p class="artist-name">
+            slayr, ezcodylee
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-container">
+
+        <input
+          id="progress"
+          class="progress"
+          type="range"
+          min="0"
+          max="100"
+          value="0"
+        >
+
+        <div class="time">
+          <span id="currentTime">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+
+        <button
+          class="control-button"
+          id="restartButton"
+          title="Restart"
+        >
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+
+        <button
+          class="control-button play-button"
+          id="playButton"
+          title="Play / Pause"
+        >
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button
+          class="control-button"
+          id="muteButton"
+          title="Mute"
+        >
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+      </div>
+
+      <!-- Volume -->
+      <div class="volume">
+        <i class="fa-solid fa-volume-low"></i>
+
+        <input
+          id="volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="1"
+        >
+
+        <i class="fa-solid fa-volume-high"></i>
+      </div>
+
+      <!-- Actual Audio -->
+      <audio id="music" autoplay loop preload="auto">
+        <source
+          src="/music/Wipe Yo Nose - slayr, ezcodylee.mp3"
+          type="audio/mpeg"
+        >
+      </audio>
+
+    </div>
+
+
+    <!-- ================= LAST.FM ================= -->
+
+    <div class="lastfm">
+
+      <div id="widget">
+        <h2 id="playState">Last played was</h2>
+        <p id="loading">Loading...</p>
+      </div>
+
+      <p class="contact-link">
+        <i class="fa-brands fa-github fa-fw"></i>
+
+        <a
+          href="https://github.com/biancarosa/lastfm-last-played"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Powered by GitHub
+        </a>
+
+        &nbsp;|&nbsp;
+
+        Uses
+
+        <a
+          id="lastfmLink"
+          href="https://www.last.fm/user/robloxusername"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Last.fm
+        </a>
+      </p>
+
+    </div>
+
+  </main>
+
+
+  <!-- ================= MUSIC PLAYER SCRIPT ================= -->
 
   <script>
     const music = document.getElementById("music");
+    const playButton = document.getElementById("playButton");
+    const restartButton = document.getElementById("restartButton");
+    const muteButton = document.getElementById("muteButton");
 
-    // Set volume
-    music.volume = 1.0;
+    const progress = document.getElementById("progress");
+    const volume = document.getElementById("volume");
 
-    // Try to autoplay immediately
-    music.play().catch(() => {
-      // Autoplay was blocked, so start on the user's first interaction
-      const startMusic = () => {
+    const currentTime = document.getElementById("currentTime");
+    const duration = document.getElementById("duration");
+
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds)) return "0:00";
+
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+
+      return minutes + ":" + String(secs).padStart(2, "0");
+    }
+
+
+    function updatePlayButton() {
+      if (music.paused) {
+        playButton.innerHTML = '<i class="fa-solid fa-play"></i>';
+      } else {
+        playButton.innerHTML = '<i class="fa-solid fa-pause"></i>';
+      }
+    }
+
+
+    // Play / Pause
+    playButton.addEventListener("click", () => {
+      if (music.paused) {
         music.play();
+      } else {
+        music.pause();
+      }
+    });
+
+
+    // Restart
+    restartButton.addEventListener("click", () => {
+      music.currentTime = 0;
+      music.play();
+    });
+
+
+    // Progress bar
+    music.addEventListener("loadedmetadata", () => {
+      duration.textContent = formatTime(music.duration);
+    });
+
+
+    music.addEventListener("timeupdate", () => {
+      if (music.duration) {
+        progress.value =
+          (music.currentTime / music.duration) * 100;
+      }
+
+      currentTime.textContent =
+        formatTime(music.currentTime);
+    });
+
+
+    progress.addEventListener("input", () => {
+      if (music.duration) {
+        music.currentTime =
+          (progress.value / 100) * music.duration;
+      }
+    });
+
+
+    // Volume
+    volume.addEventListener("input", () => {
+      music.volume = volume.value;
+
+      if (music.volume === 0) {
+        muteButton.innerHTML =
+          '<i class="fa-solid fa-volume-xmark"></i>';
+      } else {
+        muteButton.innerHTML =
+          '<i class="fa-solid fa-volume-high"></i>';
+      }
+    });
+
+
+    // Mute
+    muteButton.addEventListener("click", () => {
+      music.muted = !music.muted;
+
+      if (music.muted) {
+        muteButton.innerHTML =
+          '<i class="fa-solid fa-volume-xmark"></i>';
+      } else {
+        muteButton.innerHTML =
+          '<i class="fa-solid fa-volume-high"></i>';
+      }
+    });
+
+
+    music.addEventListener("play", updatePlayButton);
+    music.addEventListener("pause", updatePlayButton);
+
+
+    // Try autoplay
+    music.volume = 1;
+
+    music.play().catch(() => {
+      console.log("Autoplay blocked — waiting for user interaction.");
+
+      const startMusic = () => {
+        music.play().catch(() => {});
+
         document.removeEventListener("click", startMusic);
         document.removeEventListener("keydown", startMusic);
         document.removeEventListener("touchstart", startMusic);
       };
 
-      document.addEventListener("click", startMusic);
-      document.addEventListener("keydown", startMusic);
-      document.addEventListener("touchstart", startMusic);
+      document.addEventListener("click", startMusic, { once: true });
+      document.addEventListener("keydown", startMusic, { once: true });
+      document.addEventListener("touchstart", startMusic, { once: true });
     });
+  </script>
+
+
+  <!-- ================= LAST.FM SCRIPT ================= -->
+
+  <script>
+    console.log("Last.fm JS connected");
+
+    // Put your Last.fm username here
+    const user = "robloxusername";
+
+    const url =
+      "https://lastfm-last-played.biancarosa.com.br/"
+      + user
+      + "/latest-song";
+
+
+    fetch(url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Last.fm request failed");
+        }
+
+        return response.json();
+      })
+
+      .then(json => {
+
+        console.log(json);
+
+        const track = json.track;
+
+        const widget = document.getElementById("widget");
+        const loading = document.getElementById("loading");
+        const playTitle = document.getElementById("playState");
+        const lastfmLink = document.getElementById("lastfmLink");
+
+
+        // Album artwork
+        const art = document.createElement("img");
+
+        art.src = track.image[2]["#text"];
+        art.alt = "Album artwork";
+
+        widget.appendChild(art);
+
+
+        // Song name
+        const name = document.createElement("h3");
+
+        name.innerText = track.name;
+
+        widget.appendChild(name);
+
+
+        // Artist
+        const artist = document.createElement("p");
+
+        artist.innerText =
+          track.artist["#text"];
+
+        widget.appendChild(artist);
+
+
+        // Album
+        if (track.album && track.album["#text"]) {
+
+          const album = document.createElement("p");
+
+          album.innerText =
+            track.album["#text"];
+
+          widget.appendChild(album);
+        }
+
+
+        // Last.fm profile
+        lastfmLink.href =
+          "https://www.last.fm/user/" + user;
+
+
+        // Hide loading
+        loading.classList.add("hidden");
+
+
+        // Now playing status
+        const playBoo =
+          track["@attr"] &&
+          track["@attr"].nowplaying;
+
+
+        if (playBoo) {
+
+          playTitle.innerText =
+            "Now Playing";
+
+        } else {
+
+          playTitle.innerText =
+            "Last Played";
+
+        }
+
+      })
+
+      .catch(error => {
+
+        console.error(error);
+
+        document.getElementById("playState").innerText =
+          "Last.fm unavailable";
+
+        document.getElementById("loading").innerText =
+          "Couldn't load your latest track.";
+
+      });
   </script>
 
 </body>
 </html>
-
-
-One important thing: the filename contains spaces and a comma, which is valid, so /music/Wipe Yo Nose - slayr, ezcodylee.mp3 should work as long as that is the exact filename and the music folder is at the website's root.
-
-If you want the song to start from a specific timestamp, fade in, or have a little music-player UI, I can add that too.

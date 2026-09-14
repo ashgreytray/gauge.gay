@@ -1,52 +1,42 @@
 ```javascript
 export default async function handler(req, res) {
-  const API_KEY = process.env.LASTFM_API_KEY;
-  const USERNAME = process.env.LASTFM_USERNAME;
-
-  // Check environment variables
-  if (!API_KEY) {
-    return res.status(500).json({
-      error: "LASTFM_API_KEY is missing from Vercel environment variables."
-    });
-  }
-
-  if (!USERNAME) {
-    return res.status(500).json({
-      error: "LASTFM_USERNAME is missing from Vercel environment variables."
-    });
-  }
-
   try {
-    const params = new URLSearchParams({
-      method: "user.getrecenttracks",
-      user: USERNAME,
-      api_key: API_KEY,
-      format: "json",
-      limit: "1"
-    });
+    const apiKey = process.env.LASTFM_API_KEY;
+    const username = process.env.LASTFM_USERNAME;
 
-    const url =
-      `https://ws.audioscrobbler.com/2.0/?${params.toString()}`;
-
-    const response = await fetch(url);
-
-    const text = await response.text();
-
-    let data;
-
-    try {
-      data = JSON.parse(text);
-    } catch {
-      return res.status(502).json({
-        error: "Last.fm returned invalid JSON.",
-        response: text
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "LASTFM_API_KEY is not set"
       });
     }
 
-    // Last.fm itself returned an error
+    if (!username) {
+      return res.status(500).json({
+        error: "LASTFM_USERNAME is not set"
+      });
+    }
+
+    const url = new URL("https://ws.audioscrobbler.com/2.0/");
+
+    url.searchParams.set("method", "user.getrecenttracks");
+    url.searchParams.set("user", username);
+    url.searchParams.set("api_key", apiKey);
+    url.searchParams.set("format", "json");
+    url.searchParams.set("limit", "1");
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      return res.status(502).json({
+        error: `Last.fm returned HTTP ${response.status}`
+      });
+    }
+
+    const data = await response.json();
+
     if (data.error) {
       return res.status(502).json({
-        error: data.message || "Last.fm API error.",
+        error: data.message,
         code: data.error
       });
     }
@@ -54,10 +44,10 @@ export default async function handler(req, res) {
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error("Last.fm error:", error);
+    console.error(error);
 
     return res.status(500).json({
-      error: error.message || "Failed to contact Last.fm."
+      error: error.message || "Unknown server error"
     });
   }
 }

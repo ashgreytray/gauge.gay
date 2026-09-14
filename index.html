@@ -42,15 +42,9 @@
     content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
   >
 
-  <meta
-    property="og:image:width"
-    content="200"
-  >
+  <meta property="og:image:width" content="200">
+  <meta property="og:image:height" content="500">
 
-  <meta
-    property="og:image:height"
-    content="500"
-  >
 
   <!-- Font Awesome -->
 
@@ -92,8 +86,46 @@
       align-items: center;
 
       justify-content: center;
+
+      overflow: hidden;
     }
 
+
+    /* ================= BACKGROUND VIDEO ================= */
+
+    .background-video {
+      position: fixed;
+
+      top: 0;
+      left: 0;
+
+      width: 100vw;
+      height: 100vh;
+
+      object-fit: cover;
+
+      z-index: -2;
+
+      pointer-events: none;
+    }
+
+
+    /* Dark overlay */
+
+    .background-overlay {
+      position: fixed;
+
+      inset: 0;
+
+      background: rgba(0, 0, 0, 0.45);
+
+      z-index: -1;
+
+      pointer-events: none;
+    }
+
+
+    /* ================= MUSIC ================= */
 
     .music {
       width: 100%;
@@ -126,6 +158,9 @@
       display: block;
 
       margin-bottom: 20px;
+
+      box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.5);
     }
 
 
@@ -145,13 +180,16 @@
       overflow: hidden;
 
       text-overflow: ellipsis;
+
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
 
     .artist {
       margin-top: 5px;
 
-      color: #888;
+      color: #ccc;
 
       font-size: 16px;
 
@@ -162,17 +200,23 @@
       overflow: hidden;
 
       text-overflow: ellipsis;
+
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
 
     .lastfm {
       margin-top: 15px;
 
-      color: #555;
+      color: #bbb;
 
       font-size: 14px;
 
       text-decoration: none;
+
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.8);
 
       transition: color 0.2s ease;
     }
@@ -182,6 +226,8 @@
       color: #fff;
     }
 
+
+    /* ================= MOBILE ================= */
 
     @media (max-width: 500px) {
 
@@ -210,12 +256,34 @@
 <body>
 
 
+  <!-- ================= BACKGROUND ================= -->
+
+  <video
+    class="background-video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+  >
+    <source
+      src="/rain-bg.mp4"
+      type="video/mp4"
+    >
+  </video>
+
+
+  <div class="background-overlay"></div>
+
+
+  <!-- ================= MUSIC ================= -->
+
   <main class="music">
 
     <img
       id="albumArt"
       class="album-art"
-      src="/images/gaugeFULL.png"
+      src="/images/gaugehs.png"
       alt="Album artwork"
     >
 
@@ -296,7 +364,7 @@
             "";
 
           albumArtElement.src =
-            "/images/gaugeFULL.png";
+            "/images/gaugehs.png";
 
           return;
 
@@ -368,7 +436,7 @@
 
 
         albumArtElement.src =
-          "/images/gaugeFULL.png";
+          "/images/gaugehs.png";
 
       }
 
@@ -378,7 +446,7 @@
     updateLastFM();
 
 
-    // Check for a new song every 30 seconds
+    // Check Last.fm every 30 seconds
 
     setInterval(
       updateLastFM,

@@ -1,3 +1,5 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <!-- Basic Page Info -->
   <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
@@ -5,7 +7,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>gaugingmechanism</title>
   <meta name="description" content="bloomtodeath">
-  <meta http-equiv="refresh" content="0; url=https://www.roblox.com/users/147218538/profile">
 
   <!-- Open Graph / Facebook / LinkedIn / Discord / Slack Embeds -->
   <meta property="og:type" content="gaugingmechanism">
@@ -19,3 +20,40 @@
   <meta name="twitter:description" content="i guess">
   <meta name="twitter:image" content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif">
 </head>
+
+<body>
+
+  <!-- Background Music -->
+  <audio id="music" autoplay loop>
+    <source src="/music/Wipe Yo Nose - slayr, ezcodylee.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const music = document.getElementById("music");
+
+    // Set volume
+    music.volume = 1.0;
+
+    // Try to autoplay immediately
+    music.play().catch(() => {
+      // Autoplay was blocked, so start on the user's first interaction
+      const startMusic = () => {
+        music.play();
+        document.removeEventListener("click", startMusic);
+        document.removeEventListener("keydown", startMusic);
+        document.removeEventListener("touchstart", startMusic);
+      };
+
+      document.addEventListener("click", startMusic);
+      document.addEventListener("keydown", startMusic);
+      document.addEventListener("touchstart", startMusic);
+    });
+  </script>
+
+</body>
+</html>
+
+
+One important thing: the filename contains spaces and a comma, which is valid, so /music/Wipe Yo Nose - slayr, ezcodylee.mp3 should work as long as that is the exact filename and the music folder is at the website's root.
+
+If you want the song to start from a specific timestamp, fade in, or have a little music-player UI, I can add that too.

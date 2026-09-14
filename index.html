@@ -3,27 +3,59 @@
 
 <head>
 
-  <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
+  <link
+    rel="icon"
+    type="image/x-icon"
+    href="/images/gaugehs.png"
+  >
 
   <meta charset="UTF-8">
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>gaugingmechanism</title>
 
-  <meta name="description" content="bloomtodeath">
+  <meta
+    name="description"
+    content="bloomtodeath"
+  >
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://gauge.gay">
-  <meta property="og:description" content="bloomtodeath">
+  <!-- Open Graph -->
+
+  <meta
+    property="og:type"
+    content="website"
+  >
+
+  <meta
+    property="og:url"
+    content="https://gauge.gay"
+  >
+
+  <meta
+    property="og:description"
+    content="bloomtodeath"
+  >
 
   <meta
     property="og:image"
     content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
   >
 
-  <meta property="og:image:width" content="200">
-  <meta property="og:image:height" content="500">
+  <meta
+    property="og:image:width"
+    content="200"
+  >
+
+  <meta
+    property="og:image:height"
+    content="500"
+  >
+
+  <!-- Font Awesome -->
 
   <link
     rel="stylesheet"
@@ -36,6 +68,7 @@
       box-sizing: border-box;
     }
 
+
     html,
     body {
       width: 100%;
@@ -43,9 +76,12 @@
       margin: 0;
     }
 
+
     body {
       min-height: 100vh;
+
       background: #000;
+
       color: #fff;
 
       font-family:
@@ -54,16 +90,22 @@
         sans-serif;
 
       display: flex;
+
       align-items: center;
+
       justify-content: center;
 
       overflow: hidden;
     }
 
-    /* RAIN BACKGROUND */
+
+    /* =========================
+       RAIN BACKGROUND
+       ========================= */
 
     #rainBackground {
       position: fixed;
+
       inset: 0;
 
       width: 100%;
@@ -74,38 +116,52 @@
       background: #000;
 
       z-index: 0;
+
       pointer-events: none;
     }
 
+
     .background-overlay {
       position: fixed;
+
       inset: 0;
 
       background: rgba(0, 0, 0, 0.35);
 
       z-index: 1;
+
       pointer-events: none;
     }
 
-    /* MAIN */
+
+    /* =========================
+       MAIN
+       ========================= */
 
     .music {
       position: relative;
+
       z-index: 2;
 
       width: 100%;
+
       max-width: 500px;
 
       padding: 20px;
 
       display: flex;
+
       flex-direction: column;
+
       align-items: center;
 
       text-align: center;
     }
 
-    /* TELEGRAM */
+
+    /* =========================
+       TELEGRAM
+       ========================= */
 
     .telegram {
       margin-bottom: 15px;
@@ -122,14 +178,19 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
+
     .telegram:hover {
       color: #fff;
     }
 
-    /* ALBUM ART */
+
+    /* =========================
+       ALBUM ART
+       ========================= */
 
     .album-art {
       width: 300px;
+
       height: 300px;
 
       object-fit: cover;
@@ -146,7 +207,10 @@
         0 10px 35px rgba(0, 0, 0, 0.35);
     }
 
-    /* TRACK */
+
+    /* =========================
+       TRACK
+       ========================= */
 
     .track {
       max-width: 100%;
@@ -169,6 +233,7 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
+
     .artist {
       margin-top: 5px;
 
@@ -188,10 +253,14 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-    /* SPOTIFY */
+
+    /* =========================
+       SPOTIFY
+       ========================= */
 
     .spotify {
       width: 100%;
+
       max-width: 420px;
 
       height: 152px;
@@ -205,7 +274,10 @@
       display: none;
     }
 
-    /* LAST.FM */
+
+    /* =========================
+       LAST.FM
+       ========================= */
 
     .lastfm {
       margin-top: 15px;
@@ -222,26 +294,34 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
+
     .lastfm:hover {
       color: #fff;
     }
 
-    /* MOBILE */
+
+    /* =========================
+       MOBILE
+       ========================= */
 
     @media (max-width: 500px) {
 
       .album-art {
         width: 220px;
+
         height: 220px;
       }
+
 
       .track {
         font-size: 19px;
       }
 
+
       .artist {
         font-size: 14px;
       }
+
 
       .spotify {
         max-width: 100%;
@@ -253,9 +333,13 @@
 
 </head>
 
+
 <body>
 
-  <!-- RAIN VIDEO -->
+
+  <!-- =========================
+       RAIN VIDEO
+       ========================= -->
 
   <video
     id="rainBackground"
@@ -273,11 +357,16 @@
 
   </video>
 
+
   <div class="background-overlay"></div>
 
-  <!-- CONTENT -->
+
+  <!-- =========================
+       MUSIC
+       ========================= -->
 
   <main class="music">
+
 
     <!-- TELEGRAM -->
 
@@ -287,9 +376,13 @@
       target="_blank"
       rel="noopener noreferrer"
     >
+
       <i class="fa-brands fa-telegram"></i>
+
       carboxymethylcellulose
+
     </a>
+
 
     <!-- ALBUM ART -->
 
@@ -300,17 +393,28 @@
       alt="Album artwork"
     >
 
-    <!-- SONG -->
 
-    <div id="track" class="track">
+    <!-- TRACK -->
+
+    <div
+      id="track"
+      class="track"
+    >
       loading...
     </div>
 
-    <div id="artist" class="artist">
+
+    <!-- ARTIST -->
+
+    <div
+      id="artist"
+      class="artist"
+    >
       loading...
     </div>
 
-    <!-- SPOTIFY -->
+
+    <!-- SPOTIFY EMBED -->
 
     <iframe
       id="spotifyEmbed"
@@ -328,6 +432,7 @@
       loading="lazy"
     ></iframe>
 
+
     <!-- LAST.FM -->
 
     <a
@@ -336,50 +441,97 @@
       target="_blank"
       rel="noopener noreferrer"
     >
+
       <i class="fa-brands fa-lastfm"></i>
+
       robloxusername
+
     </a>
 
   </main>
 
+
   <script>
 
+    /* =========================
+       ELEMENTS
+       ========================= */
+
     const rain =
-      document.getElementById("rainBackground");
+      document.getElementById(
+        "rainBackground"
+      );
+
 
     const trackElement =
-      document.getElementById("track");
+      document.getElementById(
+        "track"
+      );
+
 
     const artistElement =
-      document.getElementById("artist");
+      document.getElementById(
+        "artist"
+      );
+
 
     const albumArtElement =
-      document.getElementById("albumArt");
+      document.getElementById(
+        "albumArt"
+      );
+
 
     const spotifyEmbed =
-      document.getElementById("spotifyEmbed");
+      document.getElementById(
+        "spotifyEmbed"
+      );
+
+
+    /*
+     * Keeps track of whether we've
+     * already attempted Spotify artwork
+     * for the current song.
+     */
+
+    let spotifyArtworkFallbackUsed =
+      false;
+
+
+    /*
+     * Used to prevent an old song's
+     * Spotify response from replacing
+     * the artwork of a newer song.
+     */
+
+    let currentTrackKey = "";
 
 
     /* =========================
-       RAIN
+       RAIN VIDEO
        ========================= */
 
-    rain.addEventListener("error", () => {
+    rain.addEventListener(
+      "error",
+      () => {
 
-      console.error(
-        "rain-bg.mp4 could not be loaded."
-      );
+        console.error(
+          "rain-bg.mp4 could not be loaded."
+        );
 
-    });
+      }
+    );
 
 
-    rain.addEventListener("canplay", () => {
+    rain.addEventListener(
+      "canplay",
+      () => {
 
-      console.log(
-        "rain-bg.mp4 loaded."
-      );
+        console.log(
+          "rain-bg.mp4 loaded."
+        );
 
-    });
+      }
+    );
 
 
     /* =========================
@@ -388,7 +540,8 @@
 
     async function updateSpotify(
       track,
-      artist
+      artist,
+      useArtworkFallback = false
     ) {
 
       try {
@@ -396,10 +549,12 @@
         const params =
           new URLSearchParams();
 
+
         params.set(
           "track",
           track
         );
+
 
         params.set(
           "artist",
@@ -427,26 +582,77 @@
         );
 
 
-        if (
-          !response.ok ||
-          !data.embedUrl
-        ) {
+        if (!response.ok) {
+
+          if (useArtworkFallback) {
+
+            albumArtElement.src =
+              "/images/image.png";
+
+          }
+
 
           spotifyEmbed.src = "";
 
           spotifyEmbed.style.display =
             "none";
 
-          return;
+          return null;
 
         }
 
 
-        spotifyEmbed.src =
-          data.embedUrl;
+        /*
+         * Make sure Spotify is still
+         * responding for the song that
+         * is currently displayed.
+         */
 
-        spotifyEmbed.style.display =
-          "block";
+        const requestedTrackKey =
+          `${track}|||${artist}`;
+
+
+        if (
+          requestedTrackKey !==
+          currentTrackKey
+        ) {
+
+          return null;
+
+        }
+
+
+        /* =========================
+           SPOTIFY ARTWORK FALLBACK
+           ========================= */
+
+        if (
+          useArtworkFallback &&
+          data.albumImage
+        ) {
+
+          albumArtElement.src =
+            data.albumImage;
+
+        }
+
+
+        /* =========================
+           SPOTIFY EMBED
+           ========================= */
+
+        if (data.embedUrl) {
+
+          spotifyEmbed.src =
+            data.embedUrl;
+
+          spotifyEmbed.style.display =
+            "block";
+
+        }
+
+
+        return data;
 
 
       } catch (error) {
@@ -457,14 +663,110 @@
         );
 
 
+        if (useArtworkFallback) {
+
+          albumArtElement.src =
+            "/images/image.png";
+
+        }
+
+
         spotifyEmbed.src = "";
 
         spotifyEmbed.style.display =
           "none";
 
+        return null;
+
       }
 
     }
+
+
+    /* =========================
+       ALBUM ART ERROR FALLBACK
+       ========================= */
+
+    albumArtElement.addEventListener(
+      "error",
+      async () => {
+
+        /*
+         * If this was already the final
+         * fallback image, don't keep trying.
+         */
+
+        if (
+          spotifyArtworkFallbackUsed
+        ) {
+
+          albumArtElement.src =
+            "/images/image.png";
+
+          return;
+
+        }
+
+
+        spotifyArtworkFallbackUsed =
+          true;
+
+
+        const track =
+          trackElement.textContent
+            .trim();
+
+
+        const artist =
+          artistElement.textContent
+            .trim();
+
+
+        if (
+          !track ||
+          !artist ||
+          track === "loading..." ||
+          artist === "loading..."
+        ) {
+
+          albumArtElement.src =
+            "/images/image.png";
+
+          return;
+
+        }
+
+
+        /*
+         * Ask Spotify for the artwork
+         * associated with the song.
+         */
+
+        const spotifyData =
+          await updateSpotify(
+            track,
+            artist,
+            true
+          );
+
+
+        /*
+         * If Spotify doesn't have artwork,
+         * use our local fallback.
+         */
+
+        if (
+          !spotifyData ||
+          !spotifyData.albumImage
+        ) {
+
+          albumArtElement.src =
+            "/images/image.png";
+
+        }
+
+      }
+    );
 
 
     /* =========================
@@ -517,6 +819,11 @@
         }
 
 
+        /*
+         * Last.fm normally returns an array,
+         * but handle a single object too.
+         */
+
         const currentTrack =
           Array.isArray(tracks)
             ? tracks[0]
@@ -528,36 +835,65 @@
           trackElement.textContent =
             "nothing scrobbled";
 
+
           artistElement.textContent =
             "";
 
+
           albumArtElement.src =
             "/images/image.png";
+
 
           spotifyEmbed.src = "";
 
           spotifyEmbed.style.display =
             "none";
 
+
           return;
 
         }
 
 
-        /* TRACK */
+        /* =========================
+           TRACK
+           ========================= */
 
         const trackName =
           currentTrack.name ||
           "unknown track";
 
 
-        /* ARTIST */
+        /* =========================
+           ARTIST
+           ========================= */
 
         const artistName =
           currentTrack.artist?.["#text"] ||
           currentTrack.artist?.name ||
           "unknown artist";
 
+
+        /*
+         * Identify the current song.
+         */
+
+        currentTrackKey =
+          `${trackName}|||${artistName}`;
+
+
+        /*
+         * Reset Spotify artwork fallback
+         * for the new song.
+         */
+
+        spotifyArtworkFallbackUsed =
+          false;
+
+
+        /* =========================
+           DISPLAY TEXT
+           ========================= */
 
         trackElement.textContent =
           trackName;
@@ -567,7 +903,9 @@
           artistName;
 
 
-        /* ALBUM ART */
+        /* =========================
+           LAST.FM ALBUM ART
+           ========================= */
 
         const images =
           currentTrack.image || [];
@@ -597,7 +935,10 @@
             );
 
 
-          if (image) {
+          if (
+            image &&
+            image["#text"]
+          ) {
 
             albumImage =
               image["#text"];
@@ -608,6 +949,12 @@
 
         }
 
+
+        /*
+         * If Last.fm didn't provide one
+         * of the preferred sizes, try any
+         * available image.
+         */
 
         if (!albumImage) {
 
@@ -630,24 +977,61 @@
         }
 
 
+        /* =========================
+           SET LAST.FM ARTWORK
+           ========================= */
+
         if (albumImage) {
+
+          /*
+           * Last.fm gave us artwork.
+           *
+           * If the URL itself is broken,
+           * the image error handler above
+           * will automatically ask Spotify.
+           */
 
           albumArtElement.src =
             albumImage;
 
         } else {
 
+          /*
+           * No Last.fm artwork at all.
+           *
+           * Start with the local fallback,
+           * then immediately ask Spotify for
+           * its artwork.
+           */
+
           albumArtElement.src =
             "/images/image.png";
+
+
+          spotifyArtworkFallbackUsed =
+            true;
+
+
+          await updateSpotify(
+            trackName,
+            artistName,
+            true
+          );
+
+
+          return;
 
         }
 
 
-        /* SPOTIFY */
+        /* =========================
+           SPOTIFY EMBED
+           ========================= */
 
         await updateSpotify(
           trackName,
-          artistName
+          artistName,
+          false
         );
 
 
@@ -662,11 +1046,14 @@
         trackElement.textContent =
           "couldn't load last.fm";
 
+
         artistElement.textContent =
           "";
 
+
         albumArtElement.src =
           "/images/image.png";
+
 
         spotifyEmbed.src = "";
 
@@ -678,12 +1065,16 @@
     }
 
 
-    /* INITIAL LOAD */
+    /* =========================
+       INITIAL LOAD
+       ========================= */
 
     updateLastFM();
 
 
-    /* UPDATE EVERY 30 SECONDS */
+    /* =========================
+       UPDATE EVERY 30 SECONDS
+       ========================= */
 
     setInterval(
       updateLastFM,
@@ -691,6 +1082,7 @@
     );
 
   </script>
+
 
 </body>
 

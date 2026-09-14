@@ -3,52 +3,27 @@
 
 <head>
 
-  <link
-    rel="icon"
-    type="image/x-icon"
-    href="/images/gaugehs.png"
-  >
+  <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
 
   <meta charset="UTF-8">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>gaugingmechanism</title>
 
-  <meta
-    name="description"
-    content="bloomtodeath"
-  >
+  <meta name="description" content="bloomtodeath">
 
   <meta property="og:type" content="website">
-
-  <meta
-    property="og:url"
-    content="https://gauge.gay"
-  >
-
-  <meta
-    property="og:description"
-    content="bloomtodeath"
-  >
+  <meta property="og:url" content="https://gauge.gay">
+  <meta property="og:description" content="bloomtodeath">
 
   <meta
     property="og:image"
     content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
   >
 
-  <meta
-    property="og:image:width"
-    content="200"
-  >
-
-  <meta
-    property="og:image:height"
-    content="500"
-  >
+  <meta property="og:image:width" content="200">
+  <meta property="og:image:height" content="500">
 
   <link
     rel="stylesheet"
@@ -70,9 +45,7 @@
 
     body {
       min-height: 100vh;
-
       background: #000;
-
       color: #fff;
 
       font-family:
@@ -81,20 +54,16 @@
         sans-serif;
 
       display: flex;
-
       align-items: center;
-
       justify-content: center;
 
       overflow: hidden;
     }
 
-
     /* RAIN BACKGROUND */
 
     #rainBackground {
       position: fixed;
-
       inset: 0;
 
       width: 100%;
@@ -105,46 +74,36 @@
       background: #000;
 
       z-index: 0;
-
       pointer-events: none;
     }
 
-
     .background-overlay {
       position: fixed;
-
       inset: 0;
 
       background: rgba(0, 0, 0, 0.35);
 
       z-index: 1;
-
       pointer-events: none;
     }
 
-
-    /* MUSIC */
+    /* MAIN */
 
     .music {
       position: relative;
-
       z-index: 2;
 
       width: 100%;
-
       max-width: 500px;
 
       padding: 20px;
 
       display: flex;
-
       flex-direction: column;
-
       align-items: center;
 
       text-align: center;
     }
-
 
     /* TELEGRAM */
 
@@ -163,15 +122,14 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-
     .telegram:hover {
       color: #fff;
     }
 
+    /* ALBUM ART */
 
     .album-art {
       width: 300px;
-
       height: 300px;
 
       object-fit: cover;
@@ -183,8 +141,12 @@
       display: block;
 
       margin-bottom: 20px;
+
+      box-shadow:
+        0 10px 35px rgba(0, 0, 0, 0.35);
     }
 
+    /* TRACK */
 
     .track {
       max-width: 100%;
@@ -207,7 +169,6 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-
     .artist {
       margin-top: 5px;
 
@@ -227,6 +188,24 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
+    /* SPOTIFY */
+
+    .spotify {
+      width: 100%;
+      max-width: 420px;
+
+      height: 152px;
+
+      margin-top: 20px;
+
+      border: 0;
+
+      border-radius: 12px;
+
+      display: none;
+    }
+
+    /* LAST.FM */
 
     .lastfm {
       margin-top: 15px;
@@ -243,11 +222,11 @@
         0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-
     .lastfm:hover {
       color: #fff;
     }
 
+    /* MOBILE */
 
     @media (max-width: 500px) {
 
@@ -264,15 +243,17 @@
         font-size: 14px;
       }
 
+      .spotify {
+        max-width: 100%;
+      }
+
     }
 
   </style>
 
 </head>
 
-
 <body>
-
 
   <!-- RAIN VIDEO -->
 
@@ -292,14 +273,11 @@
 
   </video>
 
-
   <div class="background-overlay"></div>
 
-
-  <!-- MUSIC -->
+  <!-- CONTENT -->
 
   <main class="music">
-
 
     <!-- TELEGRAM -->
 
@@ -309,39 +287,48 @@
       target="_blank"
       rel="noopener noreferrer"
     >
-
       <i class="fa-brands fa-telegram"></i>
-
       carboxymethylcellulose
-
     </a>
-
 
     <!-- ALBUM ART -->
 
     <img
       id="albumArt"
       class="album-art"
-      src="/images/gaugeFULL.png"
+      src="/images/image.png"
       alt="Album artwork"
     >
 
+    <!-- SONG -->
 
-    <div
-      id="track"
-      class="track"
-    >
+    <div id="track" class="track">
       loading...
     </div>
 
-
-    <div
-      id="artist"
-      class="artist"
-    >
+    <div id="artist" class="artist">
       loading...
     </div>
 
+    <!-- SPOTIFY -->
+
+    <iframe
+      id="spotifyEmbed"
+      class="spotify"
+      title="Spotify player"
+      frameborder="0"
+      allowfullscreen
+      allow="
+        autoplay;
+        clipboard-write;
+        encrypted-media;
+        fullscreen;
+        picture-in-picture
+      "
+      loading="lazy"
+    ></iframe>
+
+    <!-- LAST.FM -->
 
     <a
       class="lastfm"
@@ -349,53 +336,142 @@
       target="_blank"
       rel="noopener noreferrer"
     >
-
       <i class="fa-brands fa-lastfm"></i>
-
       robloxusername
-
     </a>
 
   </main>
-
 
   <script>
 
     const rain =
       document.getElementById("rainBackground");
 
+    const trackElement =
+      document.getElementById("track");
 
-    rain.addEventListener(
-      "error",
-      () => {
-        console.error(
-          "rain-bg.mp4 could not be loaded."
+    const artistElement =
+      document.getElementById("artist");
+
+    const albumArtElement =
+      document.getElementById("albumArt");
+
+    const spotifyEmbed =
+      document.getElementById("spotifyEmbed");
+
+
+    /* =========================
+       RAIN
+       ========================= */
+
+    rain.addEventListener("error", () => {
+
+      console.error(
+        "rain-bg.mp4 could not be loaded."
+      );
+
+    });
+
+
+    rain.addEventListener("canplay", () => {
+
+      console.log(
+        "rain-bg.mp4 loaded."
+      );
+
+    });
+
+
+    /* =========================
+       SPOTIFY
+       ========================= */
+
+    async function updateSpotify(
+      track,
+      artist
+    ) {
+
+      try {
+
+        const params =
+          new URLSearchParams();
+
+        params.set(
+          "track",
+          track
         );
-      }
-    );
+
+        params.set(
+          "artist",
+          artist
+        );
 
 
-    rain.addEventListener(
-      "canplay",
-      () => {
+        const response =
+          await fetch(
+            "/api/spotify?" +
+            params.toString(),
+            {
+              cache: "no-store"
+            }
+          );
+
+
+        const data =
+          await response.json();
+
+
         console.log(
-          "rain-bg.mp4 loaded successfully."
+          "Spotify response:",
+          data
         );
-      }
-    );
 
+
+        if (
+          !response.ok ||
+          !data.embedUrl
+        ) {
+
+          spotifyEmbed.src = "";
+
+          spotifyEmbed.style.display =
+            "none";
+
+          return;
+
+        }
+
+
+        spotifyEmbed.src =
+          data.embedUrl;
+
+        spotifyEmbed.style.display =
+          "block";
+
+
+      } catch (error) {
+
+        console.error(
+          "Spotify error:",
+          error
+        );
+
+
+        spotifyEmbed.src = "";
+
+        spotifyEmbed.style.display =
+          "none";
+
+      }
+
+    }
+
+
+    /* =========================
+       LAST.FM
+       ========================= */
 
     async function updateLastFM() {
-
-      const trackElement =
-        document.getElementById("track");
-
-      const artistElement =
-        document.getElementById("artist");
-
-      const albumArtElement =
-        document.getElementById("albumArt");
-
 
       try {
 
@@ -441,13 +517,13 @@
         }
 
 
-        const track =
+        const currentTrack =
           Array.isArray(tracks)
             ? tracks[0]
             : tracks;
 
 
-        if (!track) {
+        if (!currentTrack) {
 
           trackElement.textContent =
             "nothing scrobbled";
@@ -456,26 +532,45 @@
             "";
 
           albumArtElement.src =
-            "/images/gaugeFULL.png";
+            "/images/image.png";
+
+          spotifyEmbed.src = "";
+
+          spotifyEmbed.style.display =
+            "none";
 
           return;
 
         }
 
 
-        trackElement.textContent =
-          track.name ||
+        /* TRACK */
+
+        const trackName =
+          currentTrack.name ||
           "unknown track";
 
 
-        artistElement.textContent =
-          track.artist?.["#text"] ||
-          track.artist?.name ||
+        /* ARTIST */
+
+        const artistName =
+          currentTrack.artist?.["#text"] ||
+          currentTrack.artist?.name ||
           "unknown artist";
 
 
+        trackElement.textContent =
+          trackName;
+
+
+        artistElement.textContent =
+          artistName;
+
+
+        /* ALBUM ART */
+
         const images =
-          track.image || [];
+          currentTrack.image || [];
 
 
         let albumImage = "";
@@ -502,10 +597,7 @@
             );
 
 
-          if (
-            image &&
-            image["#text"]
-          ) {
+          if (image) {
 
             albumImage =
               image["#text"];
@@ -546,9 +638,18 @@
         } else {
 
           albumArtElement.src =
-            "/images/gaugeFULL.png";
+            "/images/image.png";
 
         }
+
+
+        /* SPOTIFY */
+
+        await updateSpotify(
+          trackName,
+          artistName
+        );
+
 
       } catch (error) {
 
@@ -565,15 +666,24 @@
           "";
 
         albumArtElement.src =
-          "/images/gaugeFULL.png";
+          "/images/image.png";
+
+        spotifyEmbed.src = "";
+
+        spotifyEmbed.style.display =
+          "none";
 
       }
 
     }
 
 
+    /* INITIAL LOAD */
+
     updateLastFM();
 
+
+    /* UPDATE EVERY 30 SECONDS */
 
     setInterval(
       updateLastFM,
@@ -581,7 +691,6 @@
     );
 
   </script>
-
 
 </body>
 

@@ -46,7 +46,7 @@ export default async function handler(req, res) {
 
     params.set(
       "limit",
-      "1"
+      "10"
     );
 
 

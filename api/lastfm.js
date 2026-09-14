@@ -1,4 +1,3 @@
-```javascript
 export default async function handler(req, res) {
 
   const API_KEY =
@@ -105,4 +104,3 @@ export default async function handler(req, res) {
   }
 
 }
-```

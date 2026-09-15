@@ -299,118 +299,11 @@
       color: #fff;
     }
 
-
-    /* =========================
-       LAST.FM HISTORY
-       ========================= */
-
-#lastfm-history {
-    position: fixed;
-    z-index: 3;
-    inset: 0;
-    pointer-events: none;
-    margin: 0;
-    padding: 0;
-    text-align: left;
-}
-
-    #lastfm-history h2 {
-      position: absolute;
-      top: 18px;
-      left: 24px;
-      margin: 0;
-      font-size: 13px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.55);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-    #lastfm-history-list {
-    position: absolute;
-    inset: 24px 24px 24px 24px;
-
-    display: flex;
-    flex-wrap: wrap;
-    align-content: space-between;
-    justify-content: space-between;
-    gap: 10px 30px;
-
-    overflow: hidden;
-}
-
-.history-track {
-    flex: 0 0 auto;
-    max-width: none;
-    min-width: max-content;
-
-    white-space: nowrap;
-
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-}
-
-.history-info {
-    min-width: max-content;
-}
-
-.history-title,
-.history-artist {
-    display: inline;
-    white-space: nowrap;
-}
-
-.history-title {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 12px;
-}
-
-.history-artist {
-    margin-top: 0;
-    color: rgba(255, 255, 255, 0.45);
-    font-size: 11px;
-}
-
-.history-artist::before {
-    content: " - ";
-    color: rgba(255, 255, 255, 0.25);
-}
-
     /* =========================
        MOBILE
        ========================= */
 
     @media (max-width: 500px) {
-
-      #lastfm-history {
-        padding: 16px;
-      }
-
-      #lastfm-history h2 {
-        top: 12px;
-        left: 16px;
-        font-size: 11px;
-      }
-
-      #lastfm-history-list {
-        inset: 38px 16px 16px;
-        gap: 8px 12px;
-      }
-
-      .history-track {
-        max-width: 100%;
-      }
-
-      .history-title {
-        font-size: 11px;
-      }
-
-      .history-artist {
-        font-size: 10px;
-      }
 
       .album-art {
         width: 220px;
@@ -517,15 +410,7 @@
     >
       loading...
     </div>
-
-
-    <!-- LAST.FM HISTORY -->
-    <section id="lastfm-history">
-      <div id="lastfm-history-list"></div>
-    </section>
-
-
-    <!-- SPOTIFY EMBED -->
+<!-- SPOTIFY EMBED -->
 
     <iframe
       id="spotifyEmbed"
@@ -590,15 +475,7 @@
       document.getElementById(
         "albumArt"
       );
-
-
-    const historyListElement =
-      document.getElementById(
-        "lastfm-history-list"
-      );
-
-
-    const spotifyEmbed =
+const spotifyEmbed =
       document.getElementById(
         "spotifyEmbed"
       );
@@ -658,7 +535,7 @@
     async function updateSpotify(
       track,
       artist,
-      useArtworkFallback = false
+      setArtwork = true
     ) {
 
       try {
@@ -666,18 +543,15 @@
         const params =
           new URLSearchParams();
 
-
         params.set(
           "track",
           track
         );
 
-
         params.set(
           "artist",
           artist
         );
-
 
         const response =
           await fetch(
@@ -688,46 +562,30 @@
             }
           );
 
-
         const data =
           await response.json();
-
 
         console.log(
           "Spotify response:",
           data
         );
 
-
         if (!response.ok) {
 
-          if (useArtworkFallback) {
-
-            albumArtElement.src =
-              "/images/image.png";
-
-          }
-
-
           spotifyEmbed.src = "";
-
           spotifyEmbed.style.display =
             "none";
 
           return null;
-
         }
 
-
         /*
-         * Make sure Spotify is still
-         * responding for the song that
-         * is currently displayed.
+         * Make sure an older Spotify request
+         * cannot overwrite the current song.
          */
 
         const requestedTrackKey =
           `${track}|||${artist}`;
-
 
         if (
           requestedTrackKey !==
@@ -738,25 +596,27 @@
 
         }
 
-
-        /* =========================
-           SPOTIFY ARTWORK FALLBACK
-           ========================= */
+        /*
+         * Spotify artwork is preferred.
+         * This is now set directly from the
+         * Spotify API response instead of waiting
+         * for a Last.fm image to fail.
+         */
 
         if (
-          useArtworkFallback &&
+          setArtwork &&
           data.albumImage
         ) {
 
+          spotifyArtworkFallbackUsed = true;
+
           albumArtElement.src =
             data.albumImage;
-
         }
 
-
-        /* =========================
-           SPOTIFY EMBED
-           ========================= */
+        /*
+         * Spotify embed.
+         */
 
         if (data.embedUrl) {
 
@@ -766,11 +626,14 @@
           spotifyEmbed.style.display =
             "block";
 
+        } else {
+
+          spotifyEmbed.src = "";
+          spotifyEmbed.style.display =
+            "none";
         }
 
-
         return data;
-
 
       } catch (error) {
 
@@ -779,26 +642,13 @@
           error
         );
 
-
-        if (useArtworkFallback) {
-
-          albumArtElement.src =
-            "/images/image.png";
-
-        }
-
-
         spotifyEmbed.src = "";
-
         spotifyEmbed.style.display =
           "none";
 
         return null;
-
       }
-
     }
-
 
     /* =========================
        ALBUM ART ERROR FALLBACK
@@ -808,12 +658,8 @@
       "error",
       async () => {
 
-        /*
-         * If this was already the final
-         * fallback image, don't keep trying.
-         */
-
         if (
+          !currentTrackKey ||
           spotifyArtworkFallbackUsed
         ) {
 
@@ -821,43 +667,26 @@
             "/images/image.png";
 
           return;
-
         }
 
+        spotifyArtworkFallbackUsed = true;
 
-        spotifyArtworkFallbackUsed =
-          true;
+        const separator =
+          currentTrackKey.indexOf("|||");
 
-
-        const track =
-          trackElement.textContent
-            .trim();
-
-
-        const artist =
-          artistElement.textContent
-            .trim();
-
-
-        if (
-          !track ||
-          !artist ||
-          track === "loading..." ||
-          artist === "loading..."
-        ) {
+        if (separator === -1) {
 
           albumArtElement.src =
             "/images/image.png";
 
           return;
-
         }
 
+        const track =
+          currentTrackKey.slice(0, separator);
 
-        /*
-         * Ask Spotify for the artwork
-         * associated with the song.
-         */
+        const artist =
+          currentTrackKey.slice(separator + 3);
 
         const spotifyData =
           await updateSpotify(
@@ -866,12 +695,6 @@
             true
           );
 
-
-        /*
-         * If Spotify doesn't have artwork,
-         * use our local fallback.
-         */
-
         if (
           !spotifyData ||
           !spotifyData.albumImage
@@ -879,77 +702,19 @@
 
           albumArtElement.src =
             "/images/image.png";
-
         }
 
       }
     );
 
-
     /* =========================
        LAST.FM
        ========================= */
-
-    function getTrackImage(track) {
-      const images = track?.image || [];
-      const preferredSizes = [
-        "mega",
-        "extralarge",
-        "large",
-        "medium",
-        "small"
-      ];
-
-      for (const size of preferredSizes) {
-        const image = images.find(
-          img => img.size === size && img["#text"]
-        );
-
-        if (image?.["#text"]) return image["#text"];
-      }
-
       return (
         [...images].reverse().find(img => img["#text"])?.["#text"] ||
         "/images/image.png"
       );
     }
-
-
-    function renderLastFMHistory(tracks) {
-      if (!historyListElement) return;
-
-      historyListElement.innerHTML = "";
-
-      tracks.forEach((track, index) => {
-        const item = document.createElement("div");
-        item.className = "history-track";
-
-        const info = document.createElement("div");
-        info.className = "history-info";
-
-        const title = document.createElement("div");
-        title.className = "history-title";
-        title.textContent = track.name || "unknown track";
-
-        const artist = document.createElement("div");
-        artist.className = "history-artist";
-        artist.textContent =
-          track.artist?.["#text"] ||
-          track.artist?.name ||
-          "unknown artist";
-
-        if (index === 0 && track["@attr"]?.nowplaying === "true") {
-          title.textContent += " · now playing";
-        }
-
-        info.appendChild(title);
-        info.appendChild(artist);
-        item.appendChild(info);
-        historyListElement.appendChild(item);
-      });
-    }
-
-
     async function updateLastFM() {
 
       try {
@@ -1000,11 +765,7 @@
           Array.isArray(tracks)
             ? tracks
             : [tracks];
-
-        renderLastFMHistory(trackList);
-
-
-        /*
+/*
          * Last.fm normally returns an array,
          * but handle a single object too.
          */
@@ -1088,137 +849,26 @@
           artistName;
 
 
-        /* =========================
-           LAST.FM ALBUM ART
-           ========================= */
-
-        const images =
-          currentTrack.image || [];
-
-
-        let albumImage = "";
-
-
-        const preferredSizes = [
-          "mega",
-          "extralarge",
-          "large",
-          "medium",
-          "small"
-        ];
-
-
-        for (
-          const size of preferredSizes
-        ) {
-
-          const image =
-            images.find(
-              img =>
-                img.size === size &&
-                img["#text"]
-            );
-
-
-          if (
-            image &&
-            image["#text"]
-          ) {
-
-            albumImage =
-              image["#text"];
-
-            break;
-
-          }
-
-        }
-
-
         /*
-         * If Last.fm didn't provide one
-         * of the preferred sizes, try any
-         * available image.
+         * Start with the local fallback so there is
+         * never a broken image on screen.
+         *
+         * Spotify is then asked for the artwork
+         * immediately. If Spotify has a matching
+         * album image, it replaces the fallback.
          */
 
-        if (!albumImage) {
+        albumArtElement.src =
+          "/images/image.png";
 
-          const fallback =
-            [...images]
-              .reverse()
-              .find(
-                img =>
-                  img["#text"]
-              );
-
-
-          if (fallback) {
-
-            albumImage =
-              fallback["#text"];
-
-          }
-
-        }
-
-
-        /* =========================
-           SET LAST.FM ARTWORK
-           ========================= */
-
-        if (albumImage) {
-
-          /*
-           * Last.fm gave us artwork.
-           *
-           * If the URL itself is broken,
-           * the image error handler above
-           * will automatically ask Spotify.
-           */
-
-          albumArtElement.src =
-            albumImage;
-
-        } else {
-
-          /*
-           * No Last.fm artwork at all.
-           *
-           * Start with the local fallback,
-           * then immediately ask Spotify for
-           * its artwork.
-           */
-
-          albumArtElement.src =
-            "/images/image.png";
-
-
-          spotifyArtworkFallbackUsed =
-            true;
-
-
-          await updateSpotify(
-            trackName,
-            artistName,
-            true
-          );
-
-
-          return;
-
-        }
-
-
-        /* =========================
-           SPOTIFY EMBED
-           ========================= */
+        spotifyArtworkFallbackUsed =
+          false;
 
         await updateSpotify(
           trackName,
           artistName,
-          false
+          true
         );
-
 
       } catch (error) {
 

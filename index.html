@@ -258,19 +258,25 @@
        SPOTIFY
        ========================= */
 
-.spotify {
-  width: 100%;
-  max-width: 420px;
-  height: 152px;
-  margin-top: 20px;
+    .spotify {
+      width: 100%;
 
-  border: 0;
-  border-radius: 12px;
+      max-width: 420px;
 
-  overflow: hidden;
+      height: 152px;
 
-  display: none;
-}
+      min-height: 152px;
+
+      margin-top: 20px;
+
+      border: 0;
+
+      border-radius: 12px;
+
+      overflow: hidden;
+
+      display: none;
+    }
 
 
     /* =========================
@@ -380,7 +386,7 @@
 
     </a>
 
-    <script src="https://open.spotify.com/embed/iframe-api/v1"></script>
+
     <!-- ALBUM ART -->
 
     <img
@@ -412,9 +418,13 @@
 
     <!-- SPOTIFY EMBED -->
 
-    <div id="spotifyEmbed" class="spotify"></div>
+    <div
+      id="spotifyEmbed"
+      class="spotify"
+      aria-label="Spotify player"
+    ></div>
 
-    
+
     <!-- LAST.FM -->
 
     <a
@@ -434,6 +444,9 @@
 
 
 
+  <!-- Spotify's official iFrame Embed API -->
+  <script src="https://open.spotify.com/embed/iframe-api/v1"></script>
+
   <script>
     /* =========================
        ELEMENTS
@@ -444,16 +457,25 @@
     const artistElement = document.getElementById("artist");
     const albumArtElement = document.getElementById("albumArt");
     const spotifyEmbed = document.getElementById("spotifyEmbed");
+
+    // Spotify's controller is created once and then reused
+    // whenever Last.fm changes to another Spotify track.
     let spotifyController = null;
     let spotifyIframeAPI = null;
-
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
-      spotifyIframeAPI = IFrameAPI;
-    };
 
     // Prevent an older Spotify request from overwriting
     // a newer Last.fm track.
     let currentTrackKey = "";
+
+    /* =========================
+       SPOTIFY IFRAME API
+       ========================= */
+
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      spotifyIframeAPI = IFrameAPI;
+
+      console.log("Spotify iFrame API loaded.");
+    };
 
     /* =========================
        RAIN VIDEO
@@ -503,129 +525,151 @@
     }
 
     /* =========================
-       SPOTIFY
+       HIDE SPOTIFY
+       ========================= */
+
+    function hideSpotify() {
+      spotifyEmbed.style.display = "none";
+    }
+
+    /* =========================
+       SHOW / UPDATE SPOTIFY
        ========================= */
 
     async function updateSpotify(track, artist, trackKey) {
-  try {
-    const params = new URLSearchParams();
+      try {
+        // Hide the previous player's visual state while we
+        // determine whether the new Last.fm song exists on Spotify.
+        hideSpotify();
 
-    params.set("track", track);
-    params.set("artist", artist);
+        const params = new URLSearchParams();
+        params.set("track", track);
+        params.set("artist", artist);
 
-    const response = await fetch(
-      "/api/spotify?" + params.toString(),
-      {
-        cache: "no-store"
-      }
-    );
+        const response = await fetch(
+          "/api/spotify?" + params.toString(),
+          {
+            cache: "no-store"
+          }
+        );
 
-    const data = await response.json();
+        const data = await response.json();
 
-    console.log("Spotify response:", data);
+        console.log("Spotify response:", data);
 
-    // A newer song has already loaded.
-    if (trackKey !== currentTrackKey) {
-      return;
-    }
+        // A newer song has already been loaded.
+        if (trackKey !== currentTrackKey) {
+          return;
+        }
 
-    if (!response.ok) {
-      console.warn(
-        "Spotify lookup failed:",
-        data?.error || response.status
-      );
+        // Spotify doesn't have this song.
+        // Keep the Last.fm artwork and simply hide Spotify.
+        if (!response.ok) {
+          console.warn(
+            "Spotify lookup failed:",
+            data?.error || response.status
+          );
 
-      spotifyEmbed.innerHTML = "";
-      spotifyEmbed.style.display = "none";
+          hideSpotify();
+          return;
+        }
 
-      return;
-    }
+        /* =========================
+           SPOTIFY ALBUM ART
+           ========================= */
 
-    // ==========================================
-    // SPOTIFY ALBUM ART
-    // ==========================================
+        // Last.fm artwork was already displayed.
+        // Spotify artwork is only an upgrade when Spotify found
+        // the matching track.
+        if (data?.albumImage) {
+          albumArtElement.onerror = () => {
+            albumArtElement.onerror = null;
 
-    if (data?.albumImage) {
-      albumArtElement.onerror = () => {
-        albumArtElement.onerror = null;
-        albumArtElement.src = "/images/image.png";
-      };
+            // If Spotify artwork fails to load, restore the
+            // Last.fm artwork saved for this track.
+            const currentImage = getLastFMImageFromCurrentTrack;
 
-      albumArtElement.src = data.albumImage;
-    }
+            albumArtElement.src =
+              currentImage || "/images/image.png";
+          };
 
-    // ==========================================
-    // WAIT FOR SPOTIFY IFRAME API
-    // ==========================================
+          albumArtElement.src = data.albumImage;
+        }
 
-    if (!spotifyIframeAPI) {
-      console.warn(
-        "Spotify iFrame API has not loaded yet."
-      );
+        /* =========================
+           SPOTIFY URL
+           ========================= */
 
-      return;
-    }
+        const spotifyUrl =
+          data?.spotifyUrl ||
+          (data?.spotifyId
+            ? `https://open.spotify.com/track/${data.spotifyId}`
+            : "");
 
-    // ==========================================
-    // CREATE / UPDATE EMBED
-    // ==========================================
+        if (!spotifyUrl) {
+          hideSpotify();
+          return;
+        }
 
-    const spotifyUrl =
-      data?.spotifyUrl ||
-      `https://open.spotify.com/track/${data.spotifyId}`;
+        /* =========================
+           SPOTIFY IFRAME API
+           ========================= */
 
-    // First song: create the embed.
-    if (!spotifyController) {
-      const options = {
-        width: "100%",
-        height: "152",
-        url: spotifyUrl
-      };
+        if (!spotifyIframeAPI) {
+          console.warn(
+            "Spotify iFrame API is not ready yet."
+          );
 
-      spotifyIframeAPI.createController(
-        spotifyEmbed,
-        options,
-        (EmbedController) => {
-          spotifyController = EmbedController;
+          hideSpotify();
+          return;
+        }
 
-          spotifyEmbed.style.display = "block";
+        spotifyEmbed.style.display = "block";
+
+        if (!spotifyController) {
+          const options = {
+            width: "100%",
+            height: "152",
+            url: spotifyUrl
+          };
+
+          spotifyIframeAPI.createController(
+            spotifyEmbed,
+            options,
+            (EmbedController) => {
+              spotifyController = EmbedController;
+
+              console.log(
+                "Spotify Embed initialized:",
+                spotifyUrl
+              );
+            }
+          );
+        } else {
+          spotifyController.loadEntity(spotifyUrl);
 
           console.log(
-            "Spotify Embed initialized."
+            "Spotify Embed changed:",
+            spotifyUrl
           );
         }
-      );
 
-    } else {
-      // Later songs: change the existing embed.
-      spotifyController.loadEntity(
-        spotifyUrl
-      );
+      } catch (error) {
+        console.error("Spotify error:", error);
 
-      spotifyEmbed.style.display = "block";
-
-      console.log(
-        "Spotify Embed changed:",
-        spotifyUrl
-      );
+        // Spotify is optional. Last.fm artwork and track info
+        // remain visible even if Spotify fails.
+        if (trackKey === currentTrackKey) {
+          hideSpotify();
+        }
+      }
     }
-
-  } catch (error) {
-    console.error(
-      "Spotify error:",
-      error
-    );
-
-    if (trackKey === currentTrackKey) {
-      spotifyEmbed.innerHTML = "";
-      spotifyEmbed.style.display = "none";
-    }
-  }
-}
 
     /* =========================
        LAST.FM
        ========================= */
+
+    let getLastFMImageFromCurrentTrack = null;
 
     async function updateLastFM() {
       try {
@@ -663,8 +707,7 @@
           trackElement.textContent = "nothing scrobbled";
           artistElement.textContent = "";
           albumArtElement.src = "/images/image.png";
-          spotifyEmbed.removeAttribute("src");
-          spotifyEmbed.style.display = "none";
+          hideSpotify();
           return;
         }
 
@@ -704,9 +747,15 @@
         const lastFMImage =
           getLastFMImage(currentTrack);
 
+        // Keep a reference to the Last.fm artwork for this
+        // track so Spotify can safely fall back to it.
+        getLastFMImageFromCurrentTrack = lastFMImage;
+
         albumArtElement.onerror = () => {
           albumArtElement.onerror = null;
-          albumArtElement.src = "/images/image.png";
+
+          albumArtElement.src =
+            lastFMImage || "/images/image.png";
         };
 
         albumArtElement.src =
@@ -734,8 +783,7 @@
         albumArtElement.src =
           "/images/image.png";
 
-        spotifyEmbed.removeAttribute("src");
-        spotifyEmbed.style.display = "none";
+        hideSpotify();
       }
     }
 

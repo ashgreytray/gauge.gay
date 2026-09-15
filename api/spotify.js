@@ -19,6 +19,20 @@ export default async function handler(req, res) {
     });
   }
 
+  /*
+   * Cache successful Spotify lookups at Vercel's edge.
+   *
+   * s-maxage = how long Vercel can reuse the response
+   * stale-while-revalidate = allow stale response while refreshing
+   *
+   * This means the same track/artist combination should not
+   * repeatedly hit Spotify's API.
+   */
+  const cacheHeaders = {
+    "Cache-Control":
+      "public, s-maxage=2592000, stale-while-revalidate=86400"
+  };
+
   try {
     // ==========================================
     // GET SPOTIFY ACCESS TOKEN
@@ -97,28 +111,86 @@ export default async function handler(req, res) {
       tracksFound: searchData?.tracks?.items?.length || 0
     });
 
+    // ==========================================
+    // HANDLE SPOTIFY ERRORS
+    // ==========================================
+
     if (!searchResponse.ok) {
-      return res.status(searchResponse.status || 502).json({
-        ok: false,
-        stage: "search",
-        spotifyStatus: searchResponse.status,
-        spotifyError: searchData?.error,
-        message:
-          searchData?.error?.message ||
-          "Spotify search failed."
-      });
+      const spotifyStatus = searchResponse.status;
+      const spotifyError = searchData?.error;
+
+      /*
+       * 429 QUOTA_EXCEEDED
+       *
+       * Cache this response for 1 hour so the website
+       * doesn't continuously hammer Spotify while the
+       * quota is unavailable.
+       */
+      if (
+        spotifyStatus === 429 ||
+        spotifyError?.reason === "QUOTA_EXCEEDED"
+      ) {
+        return res
+          .status(429)
+          .setHeader(
+            "Cache-Control",
+            "public, s-maxage=3600, stale-while-revalidate=300"
+          )
+          .json({
+            ok: false,
+            stage: "search",
+            spotifyStatus,
+            spotifyError,
+            message:
+              spotifyError?.message ||
+              "Spotify quota exceeded."
+          });
+      }
+
+      return res
+        .status(spotifyStatus || 502)
+        .setHeader(
+          "Cache-Control",
+          "public, s-maxage=300, stale-while-revalidate=60"
+        )
+        .json({
+          ok: false,
+          stage: "search",
+          spotifyStatus,
+          spotifyError,
+          message:
+            spotifyError?.message ||
+            "Spotify search failed."
+        });
     }
 
-    const items = searchData?.tracks?.items || [];
+    // ==========================================
+    // GET SEARCH RESULTS
+    // ==========================================
+
+    const items =
+      searchData?.tracks?.items || [];
 
     if (!items.length) {
-      return res.status(404).json({
-        ok: false,
-        stage: "search",
-        error: "Song not found on Spotify.",
-        track,
-        artist
-      });
+      /*
+       * Cache "not found" results for 7 days.
+       *
+       * This prevents repeatedly searching Spotify for
+       * songs that don't exist in its catalogue.
+       */
+      return res
+        .status(404)
+        .setHeader(
+          "Cache-Control",
+          "public, s-maxage=604800, stale-while-revalidate=86400"
+        )
+        .json({
+          ok: false,
+          stage: "search",
+          error: "Song not found on Spotify.",
+          track,
+          artist
+        });
     }
 
     // ==========================================
@@ -146,6 +218,10 @@ export default async function handler(req, res) {
       );
     });
 
+    /*
+     * If there isn't an exact match, use Spotify's
+     * first search result as the fallback.
+     */
     if (!selected) {
       selected = items[0];
     }
@@ -153,19 +229,29 @@ export default async function handler(req, res) {
     const spotifyId = selected?.id;
 
     if (!spotifyId) {
-      return res.status(404).json({
-        ok: false,
-        error: "Spotify track has no ID."
-      });
+      return res
+        .status(404)
+        .setHeader(
+          "Cache-Control",
+          "public, s-maxage=604800"
+        )
+        .json({
+          ok: false,
+          error: "Spotify track has no ID."
+        });
     }
 
     // ==========================================
-    // BUILD EMBED
+    // SPOTIFY URL
     // ==========================================
 
     const spotifyUrl =
       selected.external_urls?.spotify ||
       `https://open.spotify.com/track/${spotifyId}`;
+
+    // ==========================================
+    // ALBUM ART
+    // ==========================================
 
     const images =
       selected?.album?.images || [];
@@ -176,9 +262,17 @@ export default async function handler(req, res) {
       images[2]?.url ||
       null;
 
+    // ==========================================
+    // EMBED URL
+    // ==========================================
+
     const embedUrl =
       `https://open.spotify.com/embed/track/${spotifyId}` +
       `?utm_source=generator`;
+
+    // ==========================================
+    // LOG MATCH
+    // ==========================================
 
     console.log("Spotify match:", {
       lastfmTrack: track,
@@ -198,16 +292,27 @@ export default async function handler(req, res) {
     // SUCCESS
     // ==========================================
 
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=2592000, stale-while-revalidate=86400"
+    );
+
     return res.status(200).json({
       ok: true,
+
       track: selected.name,
+
       artist:
         selected.artists
           ?.map((a) => a.name)
           .join(", "),
+
       spotifyId,
+
       spotifyUrl,
+
       embedUrl,
+
       albumImage
     });
 
@@ -217,7 +322,9 @@ export default async function handler(req, res) {
     return res.status(500).json({
       ok: false,
       stage: "server",
-      error: error?.message || "Unknown Spotify API error."
+      error:
+        error?.message ||
+        "Unknown Spotify API error."
     });
   }
 }

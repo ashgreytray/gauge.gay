@@ -10,7 +10,12 @@ export default async function handler(req, res) {
   try {
     const username = "robloxusername";
 
-    // Get recent tracks
+    /*
+     * ---------------------------------------------------------
+     * 1. Get recent tracks
+     * ---------------------------------------------------------
+     */
+
     const params = new URLSearchParams();
 
     params.set("method", "user.getrecenttracks");
@@ -39,15 +44,39 @@ export default async function handler(req, res) {
       });
     }
 
-    // Get the currently playing / most recent track
     const track = data?.recenttracks?.track?.[0];
 
     if (!track) {
       return res.status(200).json(data);
     }
 
-    // Check whether the track has actual artwork
-    const hasTrackImage =
+    /*
+     * ---------------------------------------------------------
+     * 2. Get artist name
+     * ---------------------------------------------------------
+     *
+     * Last.fm's recenttracks response uses:
+     *
+     * track.artist["#text"]
+     *
+     * rather than necessarily using track.artist.name.
+     */
+
+    const artistName =
+      track.artist?.name ||
+      track.artist?.["#text"] ||
+      "";
+
+    const trackName =
+      track.name || "";
+
+    /*
+     * ---------------------------------------------------------
+     * 3. Check whether recenttracks already gave us artwork
+     * ---------------------------------------------------------
+     */
+
+    let hasTrackImage =
       Array.isArray(track.image) &&
       track.image.some(
         image =>
@@ -56,14 +85,77 @@ export default async function handler(req, res) {
           image["#text"].trim() !== ""
       );
 
-    // Last.fm's recenttracks response uses "#text"
-    // for the artist name.
-    const artistName =
-      track.artist?.name ||
-      track.artist?.["#text"];
+    /*
+     * ---------------------------------------------------------
+     * 4. If recenttracks has no artwork, ask Last.fm directly
+     *    for the TRACK artwork.
+     * ---------------------------------------------------------
+     */
 
-    // If the track has no artwork, get the artist's
-    // Last.fm profile image instead.
+    if (!hasTrackImage && artistName && trackName) {
+      try {
+        const trackParams = new URLSearchParams();
+
+        trackParams.set("method", "track.getinfo");
+        trackParams.set("artist", artistName);
+        trackParams.set("track", trackName);
+        trackParams.set("api_key", API_KEY);
+        trackParams.set("format", "json");
+
+        const trackResponse = await fetch(
+          "https://ws.audioscrobbler.com/2.0/?" +
+          trackParams.toString()
+        );
+
+        const trackData = await trackResponse.json();
+
+        if (
+          trackResponse.ok &&
+          !trackData.error &&
+          Array.isArray(trackData?.track?.album?.image)
+        ) {
+          const trackImage =
+            trackData.track.album.image
+              .slice()
+              .reverse()
+              .find(
+                image =>
+                  image?.["#text"] &&
+                  typeof image["#text"] === "string" &&
+                  image["#text"].trim() !== ""
+              );
+
+          if (trackImage) {
+            /*
+             * Replace the empty recenttracks artwork
+             * with the actual track/album artwork.
+             */
+
+            track.image = [
+              {
+                size: "mega",
+                "#text": trackImage["#text"]
+              }
+            ];
+
+            hasTrackImage = true;
+          }
+        }
+      } catch (trackError) {
+        console.error(
+          "Last.fm track image error:",
+          trackError
+        );
+      }
+    }
+
+    /*
+     * ---------------------------------------------------------
+     * 5. ONLY if the track itself has NO artwork,
+     *    get the artist's profile image.
+     * ---------------------------------------------------------
+     */
+
     if (!hasTrackImage && artistName) {
       try {
         const artistParams = new URLSearchParams();
@@ -85,8 +177,6 @@ export default async function handler(req, res) {
           !artistData.error &&
           Array.isArray(artistData?.artist?.image)
         ) {
-          // Last.fm provides several image sizes.
-          // Reverse the array so we prefer the largest.
           const artistImage =
             artistData.artist.image
               .slice()
@@ -103,14 +193,18 @@ export default async function handler(req, res) {
           }
         }
       } catch (artistError) {
-        // Don't break the entire Last.fm request if
-        // the artist image lookup fails.
         console.error(
           "Last.fm artist image error:",
           artistError
         );
       }
     }
+
+    /*
+     * ---------------------------------------------------------
+     * 6. Return the modified Last.fm response
+     * ---------------------------------------------------------
+     */
 
     return res.status(200).json(data);
 

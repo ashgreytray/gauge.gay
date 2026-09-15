@@ -260,22 +260,15 @@
 
     .spotify {
       width: 100%;
-
       max-width: 420px;
-
       height: 152px;
-
       min-height: 152px;
-
       margin-top: 20px;
-
       border: 0;
-
       border-radius: 12px;
-
       overflow: hidden;
-
       display: none;
+      background: transparent;
     }
 
 
@@ -418,11 +411,16 @@
 
     <!-- SPOTIFY EMBED -->
 
-    <div
+    <iframe
       id="spotifyEmbed"
       class="spotify"
-      aria-label="Spotify player"
-    ></div>
+      title="Spotify player"
+      frameborder="0"
+      allowfullscreen
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="eager"
+      referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
 
 
     <!-- LAST.FM -->
@@ -444,9 +442,6 @@
 
 
 
-  <!-- Spotify's official iFrame Embed API -->
-  <script src="https://open.spotify.com/embed/iframe-api/v1"></script>
-
   <script>
     /* =========================
        ELEMENTS
@@ -458,24 +453,13 @@
     const albumArtElement = document.getElementById("albumArt");
     const spotifyEmbed = document.getElementById("spotifyEmbed");
 
-    // Spotify's controller is created once and then reused
-    // whenever Last.fm changes to another Spotify track.
-    let spotifyController = null;
-    let spotifyIframeAPI = null;
-
     // Prevent an older Spotify request from overwriting
     // a newer Last.fm track.
     let currentTrackKey = "";
 
-    /* =========================
-       SPOTIFY IFRAME API
-       ========================= */
-
-    window.onSpotifyIframeApiReady = (IFrameAPI) => {
-      spotifyIframeAPI = IFrameAPI;
-
-      console.log("Spotify iFrame API loaded.");
-    };
+    // Last.fm artwork is always our fallback. Spotify artwork
+    // may replace it only after Spotify successfully finds the track.
+    let currentLastFMImage = null;
 
     /* =========================
        RAIN VIDEO
@@ -530,6 +514,7 @@
 
     function hideSpotify() {
       spotifyEmbed.style.display = "none";
+      spotifyEmbed.removeAttribute("src");
     }
 
     /* =========================
@@ -538,32 +523,33 @@
 
     async function updateSpotify(track, artist, trackKey) {
       try {
-        // Hide the previous player's visual state while we
-        // determine whether the new Last.fm song exists on Spotify.
-        hideSpotify();
-
         const params = new URLSearchParams();
         params.set("track", track);
         params.set("artist", artist);
 
         const response = await fetch(
           "/api/spotify?" + params.toString(),
-          {
-            cache: "no-store"
-          }
+          { cache: "no-store" }
         );
 
-        const data = await response.json();
+        let data = {};
+
+        try {
+          data = await response.json();
+        } catch {
+          data = {};
+        }
 
         console.log("Spotify response:", data);
 
-        // A newer song has already been loaded.
+        // Ignore an old Spotify request if Last.fm has already
+        // moved on to another song.
         if (trackKey !== currentTrackKey) {
           return;
         }
 
-        // Spotify doesn't have this song.
-        // Keep the Last.fm artwork and simply hide Spotify.
+        // Spotify does not have this song. Keep the Last.fm
+        // artwork and simply hide the optional Spotify player.
         if (!response.ok) {
           console.warn(
             "Spotify lookup failed:",
@@ -574,90 +560,43 @@
           return;
         }
 
-        /* =========================
-           SPOTIFY ALBUM ART
-           ========================= */
-
-        // Last.fm artwork was already displayed.
-        // Spotify artwork is only an upgrade when Spotify found
-        // the matching track.
+        // Spotify artwork is an optional upgrade to the artwork
+        // already supplied by Last.fm.
         if (data?.albumImage) {
           albumArtElement.onerror = () => {
             albumArtElement.onerror = null;
-
-            // If Spotify artwork fails to load, restore the
-            // Last.fm artwork saved for this track.
-            const currentImage = getLastFMImageFromCurrentTrack;
-
             albumArtElement.src =
-              currentImage || "/images/image.png";
+              currentLastFMImage || "/images/image.png";
           };
 
           albumArtElement.src = data.albumImage;
         }
 
-        /* =========================
-           SPOTIFY URL
-           ========================= */
-
-        const spotifyUrl =
-          data?.spotifyUrl ||
+        // Use the embed URL returned by our server. If it is absent,
+        // build the official Spotify track embed URL from the ID.
+        const embedUrl =
+          data?.embedUrl ||
           (data?.spotifyId
-            ? `https://open.spotify.com/track/${data.spotifyId}`
+            ? `https://open.spotify.com/embed/track/${data.spotifyId}?utm_source=generator`
             : "");
 
-        if (!spotifyUrl) {
+        if (!embedUrl) {
           hideSpotify();
           return;
         }
 
-        /* =========================
-           SPOTIFY IFRAME API
-           ========================= */
-
-        if (!spotifyIframeAPI) {
-          console.warn(
-            "Spotify iFrame API is not ready yet."
-          );
-
-          hideSpotify();
-          return;
-        }
-
+        // Use a normal Spotify iframe. This is deliberately simpler
+        // than the iFrame API and matches Spotify's generated embed
+        // code, including encrypted-media permission.
+        spotifyEmbed.src = embedUrl;
         spotifyEmbed.style.display = "block";
 
-        if (!spotifyController) {
-          const options = {
-            width: "100%",
-            height: "152",
-            url: spotifyUrl
-          };
-
-          spotifyIframeAPI.createController(
-            spotifyEmbed,
-            options,
-            (EmbedController) => {
-              spotifyController = EmbedController;
-
-              console.log(
-                "Spotify Embed initialized:",
-                spotifyUrl
-              );
-            }
-          );
-        } else {
-          spotifyController.loadEntity(spotifyUrl);
-
-          console.log(
-            "Spotify Embed changed:",
-            spotifyUrl
-          );
-        }
+        console.log("Spotify embed loaded:", embedUrl);
 
       } catch (error) {
         console.error("Spotify error:", error);
 
-        // Spotify is optional. Last.fm artwork and track info
+        // Spotify is optional. Last.fm artwork and track information
         // remain visible even if Spotify fails.
         if (trackKey === currentTrackKey) {
           hideSpotify();
@@ -668,8 +607,6 @@
     /* =========================
        LAST.FM
        ========================= */
-
-    let getLastFMImageFromCurrentTrack = null;
 
     async function updateLastFM() {
       try {
@@ -731,7 +668,12 @@
         const trackKey =
           `${trackName}|||${artistName}`;
 
+        const trackChanged = trackKey !== currentTrackKey;
         currentTrackKey = trackKey;
+
+        if (trackChanged) {
+          hideSpotify();
+        }
 
         /* =========================
            DISPLAY TEXT
@@ -749,7 +691,7 @@
 
         // Keep a reference to the Last.fm artwork for this
         // track so Spotify can safely fall back to it.
-        getLastFMImageFromCurrentTrack = lastFMImage;
+        currentLastFMImage = lastFMImage;
 
         albumArtElement.onerror = () => {
           albumArtElement.onerror = null;
@@ -766,11 +708,13 @@
            SPOTIFY
            ========================= */
 
-        await updateSpotify(
-          trackName,
-          artistName,
-          trackKey
-        );
+        if (trackChanged || spotifyEmbed.style.display === "none") {
+          await updateSpotify(
+            trackName,
+            artistName,
+            trackKey
+          );
+        }
 
       } catch (error) {
         console.error("Last.fm error:", error);

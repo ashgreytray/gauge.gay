@@ -4,6 +4,7 @@ export default async function handler(req, res) {
 
   if (!CLIENT_ID || !CLIENT_SECRET) {
     return res.status(500).json({
+      ok: false,
       error: "Spotify credentials are not configured in Vercel."
     });
   }
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
 
   if (!track || !artist) {
     return res.status(400).json({
+      ok: false,
       error: "Missing track or artist."
     });
   }
@@ -40,11 +42,20 @@ export default async function handler(req, res) {
 
     const tokenData = await tokenResponse.json();
 
-    if (!tokenResponse.ok || !tokenData.access_token) {
-      console.error("Spotify token error:", tokenData);
+    console.log("Spotify token response:", {
+      status: tokenResponse.status,
+      ok: tokenResponse.ok,
+      error: tokenData?.error,
+      error_description: tokenData?.error_description
+    });
 
-      return res.status(502).json({
-        error: "Spotify authentication failed."
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      return res.status(tokenResponse.status || 502).json({
+        ok: false,
+        stage: "authentication",
+        spotifyStatus: tokenResponse.status,
+        error: tokenData?.error,
+        error_description: tokenData?.error_description
       });
     }
 
@@ -65,23 +76,36 @@ export default async function handler(req, res) {
     searchParams.set("limit", "10");
     searchParams.set("market", "AU");
 
-    const searchResponse = await fetch(
+    const searchUrl =
       "https://api.spotify.com/v1/search?" +
-        searchParams.toString(),
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`
-        }
+      searchParams.toString();
+
+    console.log("Spotify search:", searchUrl);
+
+    const searchResponse = await fetch(searchUrl, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`
       }
-    );
+    });
 
     const searchData = await searchResponse.json();
 
-    if (!searchResponse.ok) {
-      console.error("Spotify search error:", searchData);
+    console.log("Spotify search response:", {
+      status: searchResponse.status,
+      ok: searchResponse.ok,
+      error: searchData?.error,
+      tracksFound: searchData?.tracks?.items?.length || 0
+    });
 
-      return res.status(502).json({
-        error: "Spotify search failed."
+    if (!searchResponse.ok) {
+      return res.status(searchResponse.status || 502).json({
+        ok: false,
+        stage: "search",
+        spotifyStatus: searchResponse.status,
+        spotifyError: searchData?.error,
+        message:
+          searchData?.error?.message ||
+          "Spotify search failed."
       });
     }
 
@@ -89,7 +113,11 @@ export default async function handler(req, res) {
 
     if (!items.length) {
       return res.status(404).json({
-        error: "Song not found on Spotify."
+        ok: false,
+        stage: "search",
+        error: "Song not found on Spotify.",
+        track,
+        artist
       });
     }
 
@@ -97,22 +125,19 @@ export default async function handler(req, res) {
     // FIND BEST MATCH
     // ==========================================
 
-    const normalizedTrack = track
-      .toLowerCase()
-      .trim();
+    const normalizedTrack =
+      track.toLowerCase().trim();
 
-    const normalizedArtist = artist
-      .toLowerCase()
-      .trim();
+    const normalizedArtist =
+      artist.toLowerCase().trim();
 
     let selected = items.find((item) => {
-      const spotifyTrack = item.name
-        ?.toLowerCase()
-        .trim();
+      const spotifyTrack =
+        item.name?.toLowerCase().trim();
 
       const spotifyArtists =
-        item.artists?.map((a) =>
-          a.name?.toLowerCase().trim()
+        item.artists?.map(
+          (a) => a.name?.toLowerCase().trim()
         ) || [];
 
       return (
@@ -121,33 +146,29 @@ export default async function handler(req, res) {
       );
     });
 
-    // If exact match wasn't found,
-    // use Spotify's best result.
     if (!selected) {
       selected = items[0];
     }
-
-    // ==========================================
-    // TRACK INFORMATION
-    // ==========================================
 
     const spotifyId = selected?.id;
 
     if (!spotifyId) {
       return res.status(404).json({
+        ok: false,
         error: "Spotify track has no ID."
       });
     }
+
+    // ==========================================
+    // BUILD EMBED
+    // ==========================================
 
     const spotifyUrl =
       selected.external_urls?.spotify ||
       `https://open.spotify.com/track/${spotifyId}`;
 
-    // ==========================================
-    // ALBUM ART
-    // ==========================================
-
-    const images = selected?.album?.images || [];
+    const images =
+      selected?.album?.images || [];
 
     const albumImage =
       images[0]?.url ||
@@ -155,58 +176,38 @@ export default async function handler(req, res) {
       images[2]?.url ||
       null;
 
-    // ==========================================
-    // EMBED URL
-    // ==========================================
-
     const embedUrl =
       `https://open.spotify.com/embed/track/${spotifyId}` +
       `?utm_source=generator`;
 
-    // ==========================================
-    // DEBUG
-    // ==========================================
-
     console.log("Spotify match:", {
       lastfmTrack: track,
       lastfmArtist: artist,
-
       spotifyTrack: selected.name,
-
       spotifyArtist:
         selected.artists
           ?.map((a) => a.name)
           .join(", "),
-
       spotifyId,
-
       spotifyUrl,
-
       embedUrl,
-
       hasAlbumImage: Boolean(albumImage)
     });
 
     // ==========================================
-    // RESPONSE
+    // SUCCESS
     // ==========================================
 
     return res.status(200).json({
       ok: true,
-
       track: selected.name,
-
       artist:
         selected.artists
           ?.map((a) => a.name)
           .join(", "),
-
       spotifyId,
-
       spotifyUrl,
-
       embedUrl,
-
       albumImage
     });
 
@@ -214,9 +215,9 @@ export default async function handler(req, res) {
     console.error("Spotify API error:", error);
 
     return res.status(500).json({
-      error:
-        error?.message ||
-        "Unknown Spotify API error."
+      ok: false,
+      stage: "server",
+      error: error?.message || "Unknown Spotify API error."
     });
   }
 }

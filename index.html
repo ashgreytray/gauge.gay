@@ -416,7 +416,6 @@
       class="spotify"
       title="Spotify player"
       frameborder="0"
-      allowfullscreen
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       loading="eager"
       referrerpolicy="strict-origin-when-cross-origin"
@@ -509,6 +508,86 @@
     }
 
     /* =========================
+       SPOTIFY CACHE
+       ========================= */
+
+    // Spotify lookups are expensive and subject to API quotas.
+    // Successful matches are cached for 30 days, missing tracks
+    // for 7 days, and quota failures for 1 hour.
+    const SPOTIFY_CACHE_KEY = "gauge-spotify-cache-v1";
+    const SPOTIFY_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+    const SPOTIFY_MISS_TTL = 7 * 24 * 60 * 60 * 1000;
+    const SPOTIFY_QUOTA_TTL = 60 * 60 * 1000;
+
+    function loadSpotifyCache() {
+      try {
+        const raw = localStorage.getItem(SPOTIFY_CACHE_KEY);
+        if (!raw) return {};
+
+        const cache = JSON.parse(raw);
+        return cache && typeof cache === "object"
+          ? cache
+          : {};
+      } catch (error) {
+        console.warn("Spotify cache could not be read:", error);
+        return {};
+      }
+    }
+
+    function saveSpotifyCache(cache) {
+      try {
+        localStorage.setItem(
+          SPOTIFY_CACHE_KEY,
+          JSON.stringify(cache)
+        );
+      } catch (error) {
+        console.warn("Spotify cache could not be saved:", error);
+      }
+    }
+
+    function spotifyCacheKey(track, artist) {
+      return `${track}`.trim().toLowerCase() +
+        "|||" +
+        `${artist}`.trim().toLowerCase();
+    }
+
+    function getSpotifyCache(track, artist) {
+      const cache = loadSpotifyCache();
+      const key = spotifyCacheKey(track, artist);
+      const entry = cache[key];
+
+      if (!entry) return null;
+
+      const age = Date.now() - Number(entry.savedAt || 0);
+      const ttl =
+        entry.type === "success"
+          ? SPOTIFY_CACHE_TTL
+          : entry.type === "quota"
+            ? SPOTIFY_QUOTA_TTL
+            : SPOTIFY_MISS_TTL;
+
+      if (age >= ttl) {
+        delete cache[key];
+        saveSpotifyCache(cache);
+        return null;
+      }
+
+      return entry;
+    }
+
+    function setSpotifyCache(track, artist, entry) {
+      const cache = loadSpotifyCache();
+      const key = spotifyCacheKey(track, artist);
+
+      cache[key] = {
+        ...entry,
+        savedAt: Date.now()
+      };
+
+      saveSpotifyCache(cache);
+    }
+
+    /* =========================
        HIDE SPOTIFY
        ========================= */
 
@@ -518,10 +597,61 @@
     }
 
     /* =========================
+       APPLY SPOTIFY RESULT
+       ========================= */
+
+    function applySpotifyResult(data, trackKey) {
+      if (trackKey !== currentTrackKey) {
+        return;
+      }
+
+      if (data?.albumImage) {
+        albumArtElement.onerror = () => {
+          albumArtElement.onerror = null;
+          albumArtElement.src =
+            currentLastFMImage || "/images/image.png";
+        };
+
+        albumArtElement.src = data.albumImage;
+      }
+
+      const embedUrl =
+        data?.embedUrl ||
+        (data?.spotifyId
+          ? `https://open.spotify.com/embed/track/${data.spotifyId}?utm_source=generator`
+          : "");
+
+      if (!embedUrl) {
+        hideSpotify();
+        return;
+      }
+
+      spotifyEmbed.src = embedUrl;
+      spotifyEmbed.style.display = "block";
+
+      console.log("Spotify embed loaded:", embedUrl);
+    }
+
+    /* =========================
        SHOW / UPDATE SPOTIFY
        ========================= */
 
     async function updateSpotify(track, artist, trackKey) {
+      // Check the browser cache BEFORE contacting Spotify.
+      const cached = getSpotifyCache(track, artist);
+
+      if (cached) {
+        console.log("Spotify cache hit:", track, "—", artist, cached.type);
+
+        if (cached.type === "success") {
+          applySpotifyResult(cached.data, trackKey);
+        } else {
+          hideSpotify();
+        }
+
+        return;
+      }
+
       try {
         const params = new URLSearchParams();
         params.set("track", track);
@@ -548,56 +678,46 @@
           return;
         }
 
-        // Spotify does not have this song. Keep the Last.fm
-        // artwork and simply hide the optional Spotify player.
         if (!response.ok) {
+          const isQuotaError =
+            response.status === 429 ||
+            data?.spotifyError?.reason === "QUOTA_EXCEEDED";
+
           console.warn(
             "Spotify lookup failed:",
-            data?.error || response.status
+            data?.message ||
+            data?.error ||
+            response.status
           );
 
+          // Remember quota failures so the page does not hammer
+          // Spotify every 30 seconds while the quota is unavailable.
+          if (isQuotaError) {
+            setSpotifyCache(track, artist, {
+              type: "quota"
+            });
+          } else if (response.status === 404) {
+            setSpotifyCache(track, artist, {
+              type: "missing"
+            });
+          }
+
+          // Last.fm remains the artwork/source of truth.
           hideSpotify();
           return;
         }
 
-        // Spotify artwork is an optional upgrade to the artwork
-        // already supplied by Last.fm.
-        if (data?.albumImage) {
-          albumArtElement.onerror = () => {
-            albumArtElement.onerror = null;
-            albumArtElement.src =
-              currentLastFMImage || "/images/image.png";
-          };
+        // Save successful Spotify matches for 30 days.
+        setSpotifyCache(track, artist, {
+          type: "success",
+          data
+        });
 
-          albumArtElement.src = data.albumImage;
-        }
-
-        // Use the embed URL returned by our server. If it is absent,
-        // build the official Spotify track embed URL from the ID.
-        const embedUrl =
-          data?.embedUrl ||
-          (data?.spotifyId
-            ? `https://open.spotify.com/embed/track/${data.spotifyId}?utm_source=generator`
-            : "");
-
-        if (!embedUrl) {
-          hideSpotify();
-          return;
-        }
-
-        // Use a normal Spotify iframe. This is deliberately simpler
-        // than the iFrame API and matches Spotify's generated embed
-        // code, including encrypted-media permission.
-        spotifyEmbed.src = embedUrl;
-        spotifyEmbed.style.display = "block";
-
-        console.log("Spotify embed loaded:", embedUrl);
+        applySpotifyResult(data, trackKey);
 
       } catch (error) {
         console.error("Spotify error:", error);
 
-        // Spotify is optional. Last.fm artwork and track information
-        // remain visible even if Spotify fails.
         if (trackKey === currentTrackKey) {
           hideSpotify();
         }

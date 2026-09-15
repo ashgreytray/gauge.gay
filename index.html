@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -460,33 +461,48 @@
        ========================= */
 
     const rain =
-      document.getElementById("rainBackground");
+      document.getElementById(
+        "rainBackground"
+      );
+
 
     const trackElement =
-      document.getElementById("track");
+      document.getElementById(
+        "track"
+      );
+
 
     const artistElement =
-      document.getElementById("artist");
+      document.getElementById(
+        "artist"
+      );
+
 
     const albumArtElement =
-      document.getElementById("albumArt");
+      document.getElementById(
+        "albumArt"
+      );
+
 
     const spotifyEmbed =
-      document.getElementById("spotifyEmbed");
+      document.getElementById(
+        "spotifyEmbed"
+      );
 
 
     /*
-     * Prevent an older Spotify request from
-     * overwriting a newer Last.fm track.
+     * Stores the track currently shown
+     * on the page.
+     *
+     * Spotify will ONLY be queried when
+     * this value changes.
      */
 
     let currentTrackKey = "";
 
 
     /*
-     * Last.fm artwork is our fallback.
-     * Spotify artwork may replace it when
-     * Spotify successfully finds the track.
+     * Last.fm artwork is always our fallback.
      */
 
     let currentLastFMImage = null;
@@ -499,9 +515,11 @@
     rain.addEventListener(
       "error",
       () => {
+
         console.error(
           "rain-bg.mp4 could not be loaded."
         );
+
       }
     );
 
@@ -509,9 +527,11 @@
     rain.addEventListener(
       "canplay",
       () => {
+
         console.log(
           "rain-bg.mp4 loaded."
         );
+
       }
     );
 
@@ -520,52 +540,63 @@
        LAST.FM IMAGE HELPER
        ========================= */
 
-    function getLastFMImage(track) {
+    function getLastFMImage(
+      track
+    ) {
 
       const DEFAULT_IMAGE =
         "/images/image.png";
 
 
       /*
-       * This is Last.fm's generic/default
-       * artist/album placeholder.
-       *
-       * We DO NOT want to display this.
+       * Last.fm's generic/default
+       * image hash.
        */
 
       const LASTFM_PLACEHOLDER_HASH =
         "2a96cbd8b46e442fc41c2b86b821562f";
 
 
-      function cleanImage(url) {
+      function cleanImage(
+        url
+      ) {
 
         if (
           !url ||
           typeof url !== "string"
         ) {
+
           return null;
+
         }
 
 
-        url = url.trim();
+        url =
+          url.trim();
 
 
         if (!url) {
+
           return null;
+
         }
 
 
         /*
-         * Last.fm sometimes returns HTTP
-         * image URLs.
+         * Convert HTTP artwork
+         * to HTTPS.
          */
 
         if (
-          url.startsWith("http://")
+          url.startsWith(
+            "http://"
+          )
         ) {
+
           url =
             "https://" +
             url.slice(7);
+
         }
 
 
@@ -583,7 +614,9 @@
             LASTFM_PLACEHOLDER_HASH
           )
         ) {
+
           return null;
+
         }
 
 
@@ -593,12 +626,19 @@
          */
 
         const genericNames = [
+
           "default",
+
           "placeholder",
+
           "noimage",
+
           "no-image",
+
           "no_image",
+
           "generic"
+
         ];
 
 
@@ -608,7 +648,9 @@
               lower.includes(name)
           )
         ) {
+
           return null;
+
         }
 
 
@@ -618,14 +660,8 @@
 
 
       /*
-       * First check the resolved image
-       * supplied by /api/lastfm.
-       *
-       * This can be:
-       *
-       * 1. Track artwork
-       * 2. Album artwork
-       * 3. Artist profile picture
+       * First use the image resolved
+       * by /api/lastfm.
        */
 
       if (
@@ -639,7 +675,9 @@
 
 
         if (resolved) {
+
           return resolved;
+
         }
 
       }
@@ -651,17 +689,25 @@
        */
 
       const images =
-        Array.isArray(track?.image)
+        Array.isArray(
+          track?.image
+        )
           ? track.image
           : [];
 
 
       const preferredSizes = [
+
         "mega",
+
         "extralarge",
+
         "large",
+
         "medium",
+
         "small"
+
       ];
 
 
@@ -682,18 +728,22 @@
 
 
         const clean =
-          cleanImage(url);
+          cleanImage(
+            url
+          );
 
 
         if (clean) {
+
           return clean;
+
         }
 
       }
 
 
       /*
-       * Check any remaining image fields.
+       * Check remaining image fields.
        */
 
       for (
@@ -707,19 +757,16 @@
 
 
         if (clean) {
+
           return clean;
+
         }
 
       }
 
 
       /*
-       * If Last.fm supplied an artist
-       * profile picture separately,
-       * use that as the fallback.
-       *
-       * This is especially useful when
-       * the track has no artwork.
+       * Artist profile picture fallback.
        */
 
       const artistImage =
@@ -729,16 +776,14 @@
 
 
       if (artistImage) {
+
         return artistImage;
+
       }
 
 
       /*
-       * Nothing usable exists.
-       *
-       * IMPORTANT:
-       * The Last.fm star/default image
-       * will never reach the page.
+       * Nothing usable was found.
        */
 
       return DEFAULT_IMAGE;
@@ -755,6 +800,7 @@
       spotifyEmbed.style.display =
         "none";
 
+
       spotifyEmbed.removeAttribute(
         "src"
       );
@@ -763,7 +809,7 @@
 
 
     /* =========================
-       SHOW / UPDATE SPOTIFY
+       UPDATE SPOTIFY
        ========================= */
 
     async function updateSpotify(
@@ -771,6 +817,24 @@
       artist,
       trackKey
     ) {
+
+      /*
+       * Safety check:
+       *
+       * If this function somehow gets
+       * called for an old track, don't
+       * allow it to update the page.
+       */
+
+      if (
+        trackKey !==
+        currentTrackKey
+      ) {
+
+        return;
+
+      }
+
 
       try {
 
@@ -790,11 +854,28 @@
         );
 
 
+        console.log(
+          "Querying Spotify for new track:",
+          track,
+          "-",
+          artist
+        );
+
+
         const response =
           await fetch(
             "/api/spotify?" +
             params.toString(),
             {
+              /*
+               * IMPORTANT:
+               *
+               * The server handles Spotify
+               * caching. We don't want the
+               * browser deciding whether the
+               * request happens.
+               */
+
               cache: "no-store"
             }
           );
@@ -822,24 +903,27 @@
 
 
         /*
-         * Ignore an old Spotify request
-         * if Last.fm has already moved
-         * onto another song.
+         * Last.fm may have moved to another
+         * song while Spotify was searching.
+         *
+         * Never let an old request overwrite
+         * the new song.
          */
 
         if (
           trackKey !==
           currentTrackKey
         ) {
+
           return;
+
         }
 
 
         /*
-         * Spotify does not have this song.
+         * Spotify lookup failed.
          *
-         * Keep the Last.fm artwork and
-         * simply hide Spotify.
+         * Keep Last.fm artwork.
          */
 
         if (!response.ok) {
@@ -859,13 +943,9 @@
 
 
         /*
-         * Spotify artwork is optional.
+         * Spotify album artwork.
          *
-         * If Spotify has actual album art,
-         * use it.
-         *
-         * If it doesn't, the existing
-         * Last.fm artwork remains untouched.
+         * Last.fm remains the fallback.
          */
 
         if (
@@ -892,11 +972,7 @@
 
 
         /*
-         * Use the embed URL returned
-         * by our server.
-         *
-         * If absent, construct one from
-         * the Spotify track ID.
+         * Spotify embed URL.
          */
 
         const embedUrl =
@@ -918,11 +994,12 @@
 
 
         /*
-         * Normal Spotify iframe.
+         * Set the Spotify iframe.
          */
 
         spotifyEmbed.src =
           embedUrl;
+
 
         spotifyEmbed.style.display =
           "block";
@@ -933,8 +1010,9 @@
           embedUrl
         );
 
-
-      } catch (error) {
+      } catch (
+        error
+      ) {
 
         console.error(
           "Spotify error:",
@@ -945,8 +1023,8 @@
         /*
          * Spotify is optional.
          *
-         * Last.fm artwork and track
-         * information remain visible.
+         * Last.fm information remains
+         * visible if Spotify fails.
          */
 
         if (
@@ -970,6 +1048,10 @@
     async function updateLastFM() {
 
       try {
+
+        /*
+         * Last.fm is queried every 30 seconds.
+         */
 
         const response =
           await fetch(
@@ -1001,7 +1083,9 @@
 
 
         const tracks =
-          data?.recenttracks?.track;
+          data
+            ?.recenttracks
+            ?.track;
 
 
         if (!tracks) {
@@ -1014,7 +1098,9 @@
 
 
         const currentTrack =
-          Array.isArray(tracks)
+          Array.isArray(
+            tracks
+          )
             ? tracks[0]
             : tracks;
 
@@ -1024,11 +1110,14 @@
           trackElement.textContent =
             "nothing scrobbled";
 
+
           artistElement.textContent =
             "";
 
+
           albumArtElement.src =
             "/images/image.png";
+
 
           hideSpotify();
 
@@ -1051,26 +1140,52 @@
            ========================= */
 
         const artistName =
-          currentTrack.artist?.["#text"] ||
+          currentTrack.artist?.[
+            "#text"
+          ] ||
           currentTrack.artist?.name ||
           "unknown artist";
 
 
+        /*
+         * This identifies the current
+         * Last.fm song.
+         */
+
         const trackKey =
           `${trackName}|||${artistName}`;
 
+
+        /*
+         * IMPORTANT:
+         *
+         * Only this value determines
+         * whether Spotify gets queried.
+         */
 
         const trackChanged =
           trackKey !==
           currentTrackKey;
 
 
+        /*
+         * Update the current track BEFORE
+         * starting Spotify.
+         */
+
         currentTrackKey =
           trackKey;
 
 
+        /*
+         * If the song changed, remove the
+         * old Spotify player immediately.
+         */
+
         if (trackChanged) {
+
           hideSpotify();
+
         }
 
 
@@ -1080,6 +1195,7 @@
 
         trackElement.textContent =
           trackName;
+
 
         artistElement.textContent =
           artistName;
@@ -1095,21 +1211,13 @@
           );
 
 
-        /*
-         * Keep a reference to the
-         * resolved Last.fm image so
-         * Spotify can safely fall back
-         * to it if its own image fails.
-         */
-
         currentLastFMImage =
           lastFMImage;
 
 
         /*
-         * If the selected image itself
-         * fails to load, immediately use
-         * our local default.
+         * If artwork fails, use the
+         * local default.
          */
 
         albumArtElement.onerror =
@@ -1133,11 +1241,21 @@
            SPOTIFY
            ========================= */
 
-        if (
-          trackChanged ||
-          spotifyEmbed.style.display ===
-            "none"
-        ) {
+        /*
+         * THIS IS THE IMPORTANT PART.
+         *
+         * Spotify is queried ONLY when
+         * Last.fm reports a different
+         * track.
+         *
+         * Last.fm:
+         *     every 30 seconds
+         *
+         * Spotify:
+         *     only on track changes
+         */
+
+        if (trackChanged) {
 
           await updateSpotify(
             trackName,
@@ -1147,7 +1265,9 @@
 
         }
 
-      } catch (error) {
+      } catch (
+        error
+      ) {
 
         console.error(
           "Last.fm error:",

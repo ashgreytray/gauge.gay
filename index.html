@@ -749,17 +749,31 @@
         }
 
         const tracks = data?.recenttracks?.track;
+const imageUrl = getLastFMImage(song);
 
-        if (!tracks) {
-          throw new Error(
-            "Last.fm returned no tracks."
-          );
+if (imageUrl) {
+    art.onerror = () => {
+        art.onerror = null;
+
+        if (song.artistImage) {
+            art.src = song.artistImage;
+        } else {
+            art.src = '/assets/images/image.png';
         }
+    };
 
-        const currentTrack = Array.isArray(tracks)
-          ? tracks[0]
-          : tracks;
+    art.src = imageUrl;
+} else if (song.artistImage) {
+    art.onerror = () => {
+        art.onerror = null;
+        art.src = '/assets/images/image.png';
+    };
 
+    art.src = song.artistImage;
+} else {
+    art.onerror = null;
+    art.src = '/assets/images/image.png';
+}
         if (!currentTrack) {
           trackElement.textContent = "nothing scrobbled";
           artistElement.textContent = "";

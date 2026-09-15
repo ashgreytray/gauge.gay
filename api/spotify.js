@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: {
-          "Authorization": `Basic ${credentials}`,
+          Authorization: `Basic ${credentials}`,
           "Content-Type": "application/x-www-form-urlencoded"
         },
         body: "grant_type=client_credentials"
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
     const tokenData = await tokenResponse.json();
 
-    if (!tokenResponse.ok) {
+    if (!tokenResponse.ok || !tokenData.access_token) {
       console.error("Spotify token error:", tokenData);
 
       return res.status(502).json({
@@ -50,21 +50,17 @@ export default async function handler(req, res) {
 
     const accessToken = tokenData.access_token;
 
-    if (!accessToken) {
-      return res.status(502).json({
-        error: "Spotify did not return an access token."
-      });
-    }
-
     // ==========================================
     // SEARCH SPOTIFY
     // ==========================================
 
-    const searchQuery = `track:${track} artist:${artist}`;
-
     const searchParams = new URLSearchParams();
 
-    searchParams.set("q", searchQuery);
+    searchParams.set(
+      "q",
+      `track:${track} artist:${artist}`
+    );
+
     searchParams.set("type", "track");
     searchParams.set("limit", "10");
     searchParams.set("market", "AU");
@@ -74,7 +70,7 @@ export default async function handler(req, res) {
         searchParams.toString(),
       {
         headers: {
-          "Authorization": `Bearer ${accessToken}`
+          Authorization: `Bearer ${accessToken}`
         }
       }
     );
@@ -91,7 +87,7 @@ export default async function handler(req, res) {
 
     const items = searchData?.tracks?.items || [];
 
-    if (items.length === 0) {
+    if (!items.length) {
       return res.status(404).json({
         error: "Song not found on Spotify."
       });
@@ -101,11 +97,11 @@ export default async function handler(req, res) {
     // FIND BEST MATCH
     // ==========================================
 
-    const normalizedArtist = artist
+    const normalizedTrack = track
       .toLowerCase()
       .trim();
 
-    const normalizedTrack = track
+    const normalizedArtist = artist
       .toLowerCase()
       .trim();
 
@@ -119,23 +115,20 @@ export default async function handler(req, res) {
           a.name?.toLowerCase().trim()
         ) || [];
 
-      const trackMatches =
-        spotifyTrack === normalizedTrack;
-
-      const artistMatches =
-        spotifyArtists.includes(normalizedArtist);
-
-      return trackMatches && artistMatches;
+      return (
+        spotifyTrack === normalizedTrack &&
+        spotifyArtists.includes(normalizedArtist)
+      );
     });
 
-    // If exact match wasn't found, use Spotify's
-    // first search result.
+    // If exact match wasn't found,
+    // use Spotify's best result.
     if (!selected) {
       selected = items[0];
     }
 
     // ==========================================
-    // GET SPOTIFY TRACK ID
+    // TRACK INFORMATION
     // ==========================================
 
     const spotifyId = selected?.id;
@@ -146,55 +139,44 @@ export default async function handler(req, res) {
       });
     }
 
-    // ==========================================
-    // GET ALBUM ART
-    // ==========================================
-
-    const spotifyImages =
-      selected?.album?.images || [];
-
-    const spotifyAlbumImage =
-      spotifyImages[0]?.url ||
-      spotifyImages[1]?.url ||
-      spotifyImages[2]?.url ||
-      null;
-
-    // ==========================================
-    // CREATE EMBED URL
-    // ==========================================
-
     const spotifyUrl =
       selected.external_urls?.spotify ||
       `https://open.spotify.com/track/${spotifyId}`;
+
+    // ==========================================
+    // ALBUM ART
+    // ==========================================
+
+    const images = selected?.album?.images || [];
+
+    const albumImage =
+      images[0]?.url ||
+      images[1]?.url ||
+      images[2]?.url ||
+      null;
+
+    // ==========================================
+    // EMBED URL
+    // ==========================================
 
     const embedUrl =
       `https://open.spotify.com/embed/track/${spotifyId}` +
       `?utm_source=generator`;
 
     // ==========================================
-    // DEBUG LOG
+    // DEBUG
     // ==========================================
 
     console.log("Spotify match:", {
-      track: selected.name,
-      artist: selected.artists
-        ?.map((a) => a.name)
-        .join(", "),
-      spotifyId,
-      hasAlbumImage: Boolean(spotifyAlbumImage),
-      embedUrl
-    });
+      lastfmTrack: track,
+      lastfmArtist: artist,
 
-    // ==========================================
-    // RETURN DATA TO FRONTEND
-    // ==========================================
+      spotifyTrack: selected.name,
 
-    return res.status(200).json({
-      track: selected.name,
-
-      artist: selected.artists
-        ?.map((a) => a.name)
-        .join(", "),
+      spotifyArtist:
+        selected.artists
+          ?.map((a) => a.name)
+          .join(", "),
 
       spotifyId,
 
@@ -202,15 +184,39 @@ export default async function handler(req, res) {
 
       embedUrl,
 
-      albumImage: spotifyAlbumImage
+      hasAlbumImage: Boolean(albumImage)
+    });
+
+    // ==========================================
+    // RESPONSE
+    // ==========================================
+
+    return res.status(200).json({
+      ok: true,
+
+      track: selected.name,
+
+      artist:
+        selected.artists
+          ?.map((a) => a.name)
+          .join(", "),
+
+      spotifyId,
+
+      spotifyUrl,
+
+      embedUrl,
+
+      albumImage
     });
 
   } catch (error) {
     console.error("Spotify API error:", error);
 
     return res.status(500).json({
-      error: error.message ||
-        "Unknown server error"
+      error:
+        error?.message ||
+        "Unknown Spotify API error."
     });
   }
 }

@@ -10,6 +10,7 @@ export default async function handler(req, res) {
   try {
     const username = "robloxusername";
 
+    // Get recent tracks
     const params = new URLSearchParams();
 
     params.set("method", "user.getrecenttracks");
@@ -19,7 +20,8 @@ export default async function handler(req, res) {
     params.set("limit", "10");
 
     const response = await fetch(
-      "https://ws.audioscrobbler.com/2.0/?" + params.toString()
+      "https://ws.audioscrobbler.com/2.0/?" +
+      params.toString()
     );
 
     const data = await response.json();
@@ -37,13 +39,14 @@ export default async function handler(req, res) {
       });
     }
 
+    // Get the currently playing / most recent track
     const track = data?.recenttracks?.track?.[0];
 
     if (!track) {
       return res.status(200).json(data);
     }
 
-    // Check whether the track already has album artwork
+    // Check whether the track has actual artwork
     const hasTrackImage =
       Array.isArray(track.image) &&
       track.image.some(
@@ -53,13 +56,20 @@ export default async function handler(req, res) {
           image["#text"].trim() !== ""
       );
 
-    // If there is no album artwork, find the artist's image
-    if (!hasTrackImage && track.artist?.name) {
+    // Last.fm's recenttracks response uses "#text"
+    // for the artist name.
+    const artistName =
+      track.artist?.name ||
+      track.artist?.["#text"];
+
+    // If the track has no artwork, get the artist's
+    // Last.fm profile image instead.
+    if (!hasTrackImage && artistName) {
       try {
         const artistParams = new URLSearchParams();
 
         artistParams.set("method", "artist.getinfo");
-        artistParams.set("artist", track.artist.name);
+        artistParams.set("artist", artistName);
         artistParams.set("api_key", API_KEY);
         artistParams.set("format", "json");
 
@@ -73,23 +83,28 @@ export default async function handler(req, res) {
         if (
           artistResponse.ok &&
           !artistData.error &&
-          artistData?.artist?.image
+          Array.isArray(artistData?.artist?.image)
         ) {
-          const artistImage = artistData.artist.image
-            .slice()
-            .reverse()
-            .find(
-              image =>
-                image?.["#text"] &&
-                typeof image["#text"] === "string" &&
-                image["#text"].trim() !== ""
-            );
+          // Last.fm provides several image sizes.
+          // Reverse the array so we prefer the largest.
+          const artistImage =
+            artistData.artist.image
+              .slice()
+              .reverse()
+              .find(
+                image =>
+                  image?.["#text"] &&
+                  typeof image["#text"] === "string" &&
+                  image["#text"].trim() !== ""
+              );
 
           if (artistImage) {
             track.artistImage = artistImage["#text"];
           }
         }
       } catch (artistError) {
+        // Don't break the entire Last.fm request if
+        // the artist image lookup fails.
         console.error(
           "Last.fm artist image error:",
           artistError
@@ -100,15 +115,10 @@ export default async function handler(req, res) {
     return res.status(200).json(data);
 
   } catch (error) {
-    console.error(
-      "Last.fm API error:",
-      error
-    );
+    console.error("Last.fm API error:", error);
 
     return res.status(500).json({
-      error:
-        error.message ||
-        "Unknown server error"
+      error: error.message || "Unknown server error"
     });
   }
 }

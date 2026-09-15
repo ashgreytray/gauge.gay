@@ -301,6 +301,7 @@
       color: #fff;
     }
 
+
     /* =========================
        MOBILE
        ========================= */
@@ -412,7 +413,8 @@
     >
       loading...
     </div>
-<!-- SPOTIFY EMBED -->
+
+    <!-- SPOTIFY EMBED -->
 
     <iframe
       id="spotifyEmbed"
@@ -420,14 +422,8 @@
       title="Spotify player"
       frameborder="0"
       allowfullscreen
-      allow="
-        autoplay;
-        clipboard-write;
-        encrypted-media;
-        fullscreen;
-        picture-in-picture
-      "
-      loading="lazy"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      loading="eager"
     ></iframe>
 
 
@@ -449,372 +445,214 @@
   </main>
 
 
-  <script>
 
+  <script>
     /* =========================
        ELEMENTS
        ========================= */
 
-    const rain =
-      document.getElementById(
-        "rainBackground"
-      );
+    const rain = document.getElementById("rainBackground");
+    const trackElement = document.getElementById("track");
+    const artistElement = document.getElementById("artist");
+    const albumArtElement = document.getElementById("albumArt");
+    const spotifyEmbed = document.getElementById("spotifyEmbed");
 
-
-    const trackElement =
-      document.getElementById(
-        "track"
-      );
-
-
-    const artistElement =
-      document.getElementById(
-        "artist"
-      );
-
-
-    const albumArtElement =
-      document.getElementById(
-        "albumArt"
-      );
-const spotifyEmbed =
-      document.getElementById(
-        "spotifyEmbed"
-      );
-
-
-    /*
-     * Keeps track of whether we've
-     * already attempted Spotify artwork
-     * for the current song.
-     */
-
-    let spotifyArtworkFallbackUsed =
-      false;
-
-
-    /*
-     * Used to prevent an old song's
-     * Spotify response from replacing
-     * the artwork of a newer song.
-     */
-
+    // Prevent an older Spotify request from overwriting
+    // a newer Last.fm track.
     let currentTrackKey = "";
-
 
     /* =========================
        RAIN VIDEO
        ========================= */
 
-    rain.addEventListener(
-      "error",
-      () => {
+    rain.addEventListener("error", () => {
+      console.error("rain-bg.mp4 could not be loaded.");
+    });
 
-        console.error(
-          "rain-bg.mp4 could not be loaded."
+    rain.addEventListener("canplay", () => {
+      console.log("rain-bg.mp4 loaded.");
+    });
+
+    /* =========================
+       LAST.FM IMAGE HELPER
+       ========================= */
+
+    function getLastFMImage(track) {
+      const images = Array.isArray(track?.image)
+        ? track.image
+        : [];
+
+      const preferredSizes = [
+        "mega",
+        "extralarge",
+        "large",
+        "medium",
+        "small"
+      ];
+
+      for (const size of preferredSizes) {
+        const image = images.find(
+          img => img?.size === size && img?.["#text"]
         );
 
+        if (image?.["#text"]) {
+          return image["#text"];
+        }
       }
-    );
 
-
-    rain.addEventListener(
-      "canplay",
-      () => {
-
-        console.log(
-          "rain-bg.mp4 loaded."
-        );
-
-      }
-    );
-
+      return (
+        [...images]
+          .reverse()
+          .find(img => img?.["#text"])
+          ?.["#text"] || null
+      );
+    }
 
     /* =========================
        SPOTIFY
        ========================= */
 
-    async function updateSpotify(
-      track,
-      artist,
-      setArtwork = true
-    ) {
-
+    async function updateSpotify(track, artist, trackKey) {
       try {
+        const params = new URLSearchParams();
+        params.set("track", track);
+        params.set("artist", artist);
 
-        const params =
-          new URLSearchParams();
-
-        params.set(
-          "track",
-          track
+        const response = await fetch(
+          "/api/spotify?" + params.toString(),
+          {
+            cache: "no-store"
+          }
         );
 
-        params.set(
-          "artist",
-          artist
-        );
+        const data = await response.json();
 
-        const response =
-          await fetch(
-            "/api/spotify?" +
-            params.toString(),
-            {
-              cache: "no-store"
-            }
-          );
+        console.log("Spotify response:", data);
 
-        const data =
-          await response.json();
-
-        console.log(
-          "Spotify response:",
-          data
-        );
+        // A newer song has already been loaded.
+        if (trackKey !== currentTrackKey) {
+          return;
+        }
 
         if (!response.ok) {
+          console.warn(
+            "Spotify lookup failed:",
+            data?.error || response.status
+          );
 
-          spotifyEmbed.src = "";
-          spotifyEmbed.style.display =
-            "none";
-
-          return null;
+          // Last.fm artwork remains visible if Spotify
+          // doesn't contain the track.
+          spotifyEmbed.removeAttribute("src");
+          spotifyEmbed.style.display = "none";
+          return;
         }
 
-        /*
-         * Make sure an older Spotify request
-         * cannot overwrite the current song.
-         */
+        /* =========================
+           SPOTIFY ALBUM ART
+           ========================= */
 
-        const requestedTrackKey =
-          `${track}|||${artist}`;
+        if (data?.albumImage) {
+          albumArtElement.onerror = () => {
+            albumArtElement.onerror = null;
+            albumArtElement.src = "/images/image.png";
+          };
 
-        if (
-          requestedTrackKey !==
-          currentTrackKey
-        ) {
-
-          return null;
-
+          albumArtElement.src = data.albumImage;
         }
 
-        /*
-         * Spotify artwork is preferred.
-         * This is now set directly from the
-         * Spotify API response instead of waiting
-         * for a Last.fm image to fail.
-         */
+        /* =========================
+           SPOTIFY EMBED
+           ========================= */
 
-        if (
-          setArtwork &&
-          data.albumImage
-        ) {
+        let embedUrl = data?.embedUrl || "";
 
-          spotifyArtworkFallbackUsed = true;
-
-          albumArtElement.src =
-            data.albumImage;
+        // Extra fallback: build the embed directly from
+        // the Spotify ID returned by the API.
+        if (!embedUrl && data?.spotifyId) {
+          embedUrl =
+            "https://open.spotify.com/embed/track/" +
+            encodeURIComponent(data.spotifyId) +
+            "?utm_source=generator";
         }
 
-        /*
-         * Spotify embed.
-         *
-         * Prefer the embed URL from the API. If an older
-         * deployment only returns spotifyUrl, build the
-         * embed URL from that instead.
-         */
-
-        let embedUrl =
-          data.embedUrl || "";
-
-        if (
-          !embedUrl &&
-          data.spotifyUrl
-        ) {
-
-          const match =
-            data.spotifyUrl.match(
-              /spotify\.com\/track\/([^?&#/]+)/
-            );
+        // Another fallback in case only spotifyUrl is returned.
+        if (!embedUrl && data?.spotifyUrl) {
+          const match = data.spotifyUrl.match(
+            /spotify\.com\/track\/([^?&#/]+)/
+          );
 
           if (match?.[1]) {
-
             embedUrl =
-              `https://open.spotify.com/embed/track/${match[1]}?utm_source=generator`;
+              "https://open.spotify.com/embed/track/" +
+              encodeURIComponent(match[1]) +
+              "?utm_source=generator";
           }
         }
 
         if (embedUrl) {
-
-          spotifyEmbed.src =
-            embedUrl;
-
-          spotifyEmbed.style.display =
-            "block";
-
+          // Force a reload when the song changes.
+          spotifyEmbed.src = embedUrl;
+          spotifyEmbed.style.display = "block";
         } else {
-
           spotifyEmbed.removeAttribute("src");
-          spotifyEmbed.style.display =
-            "none";
+          spotifyEmbed.style.display = "none";
         }
 
-        return data;
-
       } catch (error) {
+        console.error("Spotify error:", error);
 
-        console.error(
-          "Spotify error:",
-          error
-        );
-
-        spotifyEmbed.src = "";
-        spotifyEmbed.style.display =
-          "none";
-
-        return null;
+        // Do not destroy Last.fm artwork if Spotify fails.
+        if (trackKey === currentTrackKey) {
+          spotifyEmbed.removeAttribute("src");
+          spotifyEmbed.style.display = "none";
+        }
       }
     }
 
     /* =========================
-       ALBUM ART ERROR FALLBACK
-       ========================= */
-
-    albumArtElement.addEventListener(
-      "error",
-      async () => {
-
-        if (
-          !currentTrackKey ||
-          spotifyArtworkFallbackUsed
-        ) {
-
-          albumArtElement.src =
-            "/images/image.png";
-
-          return;
-        }
-
-        spotifyArtworkFallbackUsed = true;
-
-        const separator =
-          currentTrackKey.indexOf("|||");
-
-        if (separator === -1) {
-
-          albumArtElement.src =
-            "/images/image.png";
-
-          return;
-        }
-
-        const track =
-          currentTrackKey.slice(0, separator);
-
-        const artist =
-          currentTrackKey.slice(separator + 3);
-
-        const spotifyData =
-          await updateSpotify(
-            track,
-            artist,
-            true
-          );
-
-        if (
-          !spotifyData ||
-          !spotifyData.albumImage
-        ) {
-
-          albumArtElement.src =
-            "/images/image.png";
-        }
-
-      }
-    );
-
-    /* =========================
        LAST.FM
        ========================= */
+
     async function updateLastFM() {
-
       try {
-
-        const response =
-          await fetch(
-            "/api/lastfm",
-            {
-              cache: "no-store"
-            }
-          );
-
-
-        const data =
-          await response.json();
-
-
-        console.log(
-          "Last.fm response:",
-          data
+        const response = await fetch(
+          "/api/lastfm",
+          {
+            cache: "no-store"
+          }
         );
 
+        const data = await response.json();
+
+        console.log("Last.fm response:", data);
 
         if (!response.ok) {
-
           throw new Error(
-            data.error ||
+            data?.error ||
             "Last.fm request failed"
           );
-
         }
 
-
-        const tracks =
-          data?.recenttracks?.track;
-
+        const tracks = data?.recenttracks?.track;
 
         if (!tracks) {
-
           throw new Error(
             "Last.fm returned no tracks."
           );
-
         }
-/*
-         * Last.fm normally returns an array,
-         * but handle a single object too.
-         */
 
-        const currentTrack =
-          Array.isArray(tracks)
-            ? tracks[0]
-            : tracks;
-
+        const currentTrack = Array.isArray(tracks)
+          ? tracks[0]
+          : tracks;
 
         if (!currentTrack) {
-
-          trackElement.textContent =
-            "nothing scrobbled";
-
-
-          artistElement.textContent =
-            "";
-
-
-          albumArtElement.src =
-            "/images/image.png";
-
-
-          spotifyEmbed.src = "";
-
-          spotifyEmbed.style.display =
-            "none";
-
-
+          trackElement.textContent = "nothing scrobbled";
+          artistElement.textContent = "";
+          albumArtElement.src = "/images/image.png";
+          spotifyEmbed.removeAttribute("src");
+          spotifyEmbed.style.display = "none";
           return;
-
         }
-
 
         /* =========================
            TRACK
@@ -823,7 +661,6 @@ const spotifyEmbed =
         const trackName =
           currentTrack.name ||
           "unknown track";
-
 
         /* =========================
            ARTIST
@@ -834,93 +671,65 @@ const spotifyEmbed =
           currentTrack.artist?.name ||
           "unknown artist";
 
-
-        /*
-         * Identify the current song.
-         */
-
-        currentTrackKey =
+        const trackKey =
           `${trackName}|||${artistName}`;
 
-
-        /*
-         * Reset Spotify artwork fallback
-         * for the new song.
-         */
-
-        spotifyArtworkFallbackUsed =
-          false;
-
+        currentTrackKey = trackKey;
 
         /* =========================
            DISPLAY TEXT
            ========================= */
 
-        trackElement.textContent =
-          trackName;
+        trackElement.textContent = trackName;
+        artistElement.textContent = artistName;
 
+        /* =========================
+           LAST.FM ARTWORK FIRST
+           ========================= */
 
-        artistElement.textContent =
-          artistName;
+        const lastFMImage =
+          getLastFMImage(currentTrack);
 
-
-        /*
-         * Start with the local fallback so there is
-         * never a broken image on screen.
-         *
-         * Spotify is then asked for the artwork
-         * immediately. If Spotify has a matching
-         * album image, it replaces the fallback.
-         */
+        albumArtElement.onerror = () => {
+          albumArtElement.onerror = null;
+          albumArtElement.src = "/images/image.png";
+        };
 
         albumArtElement.src =
+          lastFMImage ||
           "/images/image.png";
 
-        spotifyArtworkFallbackUsed =
-          false;
+        /* =========================
+           SPOTIFY
+           ========================= */
 
         await updateSpotify(
           trackName,
           artistName,
-          true
+          trackKey
         );
 
       } catch (error) {
-
-        console.error(
-          "Last.fm error:",
-          error
-        );
-
+        console.error("Last.fm error:", error);
 
         trackElement.textContent =
           "couldn't load last.fm";
 
-
-        artistElement.textContent =
-          "";
-
+        artistElement.textContent = "";
 
         albumArtElement.src =
           "/images/image.png";
 
-
-        spotifyEmbed.src = "";
-
-        spotifyEmbed.style.display =
-          "none";
-
+        spotifyEmbed.removeAttribute("src");
+        spotifyEmbed.style.display = "none";
       }
-
     }
-
 
     /* =========================
        INITIAL LOAD
        ========================= */
 
     updateLastFM();
-
 
     /* =========================
        UPDATE EVERY 30 SECONDS
@@ -930,9 +739,7 @@ const spotifyEmbed =
       updateLastFM,
       30000
     );
-
   </script>
-
 
 </body>
 

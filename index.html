@@ -710,11 +710,6 @@ const spotifyEmbed =
     /* =========================
        LAST.FM
        ========================= */
-      return (
-        [...images].reverse().find(img => img["#text"])?.["#text"] ||
-        "/images/image.png"
-      );
-    }
     async function updateLastFM() {
 
       try {
@@ -759,12 +754,6 @@ const spotifyEmbed =
           );
 
         }
-
-
-        const trackList =
-          Array.isArray(tracks)
-            ? tracks
-            : [tracks];
 /*
          * Last.fm normally returns an array,
          * but handle a single object too.

@@ -1,1309 +1,137 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-  <link
-    rel="icon"
-    type="image/x-icon"
-    href="/images/gaugehs.png"
-  >
-
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>gaugingmechanism</title>
+  <meta name="description" content="bloomtodeath">
+  <link rel="icon" type="image/x-icon" href="/images/gaugehs.png">
 
-  <meta
-    name="description"
-    content="bloomtodeath"
-  >
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gauge.gay">
+  <meta property="og:description" content="bloomtodeath">
+  <meta property="og:image" content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif">
+  <meta property="og:image:width" content="200">
+  <meta property="og:image:height" content="500">
 
-  <!-- Open Graph -->
-
-  <meta
-    property="og:type"
-    content="website"
-  >
-
-  <meta
-    property="og:url"
-    content="https://gauge.gay"
-  >
-
-  <meta
-    property="og:description"
-    content="bloomtodeath"
-  >
-
-  <meta
-    property="og:image"
-    content="https://images-ext-1.discordapp.net/external/fKcSmElElP4ndpf1B2ULCa3TI1TONbvkRQnS1XpcaWo/https/cdn.7tv.app/emote/01KKM3TH5WGJKJSSAM55ET27B5/4x.gif"
-  >
-
-  <meta
-    property="og:image:width"
-    content="200"
-  >
-
-  <meta
-    property="og:image:height"
-    content="500"
-  >
-
-  <!-- Font Awesome -->
-
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-  >
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
-
     * {
       box-sizing: border-box;
     }
 
-
     html,
     body {
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       margin: 0;
     }
 
-
     body {
       min-height: 100vh;
-
-      background: #000;
-
-      color: #fff;
-
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
       display: flex;
-
       align-items: center;
-
       justify-content: center;
-
       overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
     }
-
-
-    /* =========================
-       RAIN BACKGROUND
-       ========================= */
 
     #rainBackground {
       position: fixed;
-
       inset: 0;
-
       width: 100%;
-
       height: 100%;
-
       object-fit: cover;
-
       background: #000;
-
       z-index: 0;
-
       pointer-events: none;
     }
-
 
     .background-overlay {
       position: fixed;
-
       inset: 0;
-
       background: rgba(0, 0, 0, 0.35);
-
       z-index: 1;
-
       pointer-events: none;
     }
 
-
-    /* =========================
-       MAIN
-       ========================= */
-
-    .music {
+    main {
       position: relative;
-
       z-index: 2;
-
-      width: 100%;
-
-      max-width: 500px;
-
-      padding: 20px;
-
       display: flex;
-
       flex-direction: column;
-
       align-items: center;
-
+      gap: 16px;
+      width: 100%;
+      padding: 20px;
       text-align: center;
     }
 
-
-    .lol {
-      margin-bottom: 15px;
-
-      color: #777;
-
-      font-size: 14px;
-
-      text-decoration: none;
-
-      transition: color 0.2s ease;
-
-      text-shadow:
-        0 2px 10px rgba(0, 0, 0, 0.8);
-    }
-
-
-    .lol:hover {
-      color: #fff;
-    }
-
-
-    /* =========================
-       ALBUM ART
-       ========================= */
-
-    .album-art {
-      width: 300px;
-
-      height: 300px;
-
-      object-fit: cover;
-
-      border-radius: 3px;
-
-      background: #111;
-
-      display: block;
-
-      margin-bottom: 20px;
-
-      box-shadow:
-        0 10px 35px rgba(0, 0, 0, 0.35);
-    }
-
-
-    /* =========================
-       TRACK
-       ========================= */
-
-    .track {
+    .steam-profile {
+      width: 350px;
+      height: 220px;
       max-width: 100%;
-
-      color: #fff;
-
-      font-size: 23px;
-
-      font-weight: 600;
-
-      line-height: 1.3;
-
-      white-space: nowrap;
-
       overflow: hidden;
-
-      text-overflow: ellipsis;
-
-      text-shadow:
-        0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-
-    .artist {
-      margin-top: 5px;
-
-      color: #aaa;
-
-      font-size: 16px;
-
-      line-height: 1.3;
-
-      white-space: nowrap;
-
-      overflow: hidden;
-
-      text-overflow: ellipsis;
-
-      text-shadow:
-        0 2px 10px rgba(0, 0, 0, 0.8);
-    }
-
-
-    /* =========================
-       SPOTIFY
-       ========================= */
-
-    .spotify {
+    .steam-profile iframe {
+      display: block;
       width: 100%;
-
-      max-width: 420px;
-
-      height: 152px;
-
-      min-height: 152px;
-
-      margin-top: 20px;
-
+      height: 100%;
       border: 0;
-
-      border-radius: 12px;
-
-      overflow: hidden;
-
-      display: none;
-
-      background: transparent;
     }
 
-
-    /* =========================
-       LAST.FM
-       ========================= */
-
-    .lastfm {
-      margin-top: 15px;
-
+    .social-link {
       color: #777;
-
       font-size: 14px;
-
       text-decoration: none;
-
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
       transition: color 0.2s ease;
-
-      text-shadow:
-        0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
-
-    .lastfm:hover {
+    .social-link:hover {
       color: #fff;
     }
-
-
-    /* =========================
-       MOBILE
-       ========================= */
-
-    @media (max-width: 500px) {
-
-      .album-art {
-        width: 220px;
-
-        height: 220px;
-      }
-
-
-      .track {
-        font-size: 19px;
-      }
-
-
-      .artist {
-        font-size: 14px;
-      }
-
-
-      .spotify {
-        max-width: 100%;
-      }
-
-    }
-
   </style>
-
 </head>
 
-
 <body>
-
-
-  <!-- =========================
-       RAIN VIDEO
-       ========================= -->
-
-  <video
-    id="rainBackground"
-    autoplay
-    muted
-    loop
-    playsinline
-    preload="auto"
-  >
-
-    <source
-      src="/rain-bg.mp4"
-      type="video/mp4"
-    >
-
+  <video id="rainBackground" autoplay muted loop playsinline preload="auto">
+    <source src="/rain-bg.mp4" type="video/mp4">
   </video>
-
 
   <div class="background-overlay"></div>
 
-
-  <!-- =========================
-       MUSIC
-       ========================= -->
-
-  <main class="music">
-
-
-    <a
-      class="lol"
-      href="https://t.me/liminalgarden"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <i class="fa-brands fa-telegram"></i>
-      liminalgarden
-    </a>
-
-     <iframe
-    src="https://gamer2810.github.io/steam-miniprofile/?accountId=76561199889109381&appId=730&interactive=true&vanityId=ashgreytray"
-    width="350"
-    height="220"
-    style="border: none; overflow: hidden;"
-    scrolling="no"
-    frameborder="0">
-    </iframe>
-    <!-- ALBUM ART -->
-
-    <img
-      id="albumArt"
-      class="album-art"
-      alt="Album artwork"
-    >
-
-
-    <!-- TRACK -->
-
-    <div
-      id="track"
-      class="track"
-    >
-      loading...
+  <main>
+    <div class="steam-profile">
+      <iframe
+        src="https://gamer2810.github.io/steam-miniprofile/?accountId=76561199889109381&amp;appId=730&amp;interactive=true&amp;vanityId=ashgreytray"
+        title="Steam mini-profile"
+        scrolling="no"
+        loading="eager">
+      </iframe>
     </div>
 
-
-    <!-- ARTIST -->
-
-    <div
-      id="artist"
-      class="artist"
-    >
-      loading...
-    </div>
-
-
-    <!-- SPOTIFY EMBED -->
-
-    <iframe
-      id="spotifyEmbed"
-      class="spotify"
-      title="Spotify player"
-      frameborder="0"
-      allowfullscreen
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin"
-    ></iframe>
-
-
-    <!-- LAST.FM -->
-
     <a
-      class="lastfm"
+      class="social-link"
       href="https://www.last.fm/user/robloxusername"
       target="_blank"
-      rel="noopener noreferrer"
-    >
-
-      <i class="fa-brands fa-lastfm"></i>
-
+      rel="noopener noreferrer">
+      <i class="fa-brands fa-lastfm" aria-hidden="true"></i>
       robloxusername
-
     </a>
 
-
+    <a
+      class="social-link"
+      href="https://t.me/liminalgarden"
+      target="_blank"
+      rel="noopener noreferrer">
+      <i class="fa-brands fa-telegram" aria-hidden="true"></i>
+      liminalgarden
+    </a>
   </main>
-
-
-  <script>
-
-    /* =========================
-       ELEMENTS
-       ========================= */
-
-    const rain =
-      document.getElementById(
-        "rainBackground"
-      );
-
-
-    const trackElement =
-      document.getElementById(
-        "track"
-      );
-
-
-    const artistElement =
-      document.getElementById(
-        "artist"
-      );
-
-
-    const albumArtElement =
-      document.getElementById(
-        "albumArt"
-      );
-
-
-    const spotifyEmbed =
-      document.getElementById(
-        "spotifyEmbed"
-      );
-
-
-    /*
-     * Stores the track currently shown
-     * on the page.
-     *
-     * Spotify will ONLY be queried when
-     * this value changes.
-     */
-
-    let currentTrackKey = "";
-
-
-    /*
-     * Last.fm artwork is always our fallback.
-     */
-
-    let currentLastFMImage = null;
-
-
-    /* =========================
-       RAIN VIDEO
-       ========================= */
-
-    rain.addEventListener(
-      "error",
-      () => {
-
-        console.error(
-          "rain-bg.mp4 could not be loaded."
-        );
-
-      }
-    );
-
-
-    rain.addEventListener(
-      "canplay",
-      () => {
-
-        console.log(
-          "rain-bg.mp4 loaded."
-        );
-
-      }
-    );
-
-
-    /* =========================
-       LAST.FM IMAGE HELPER
-       ========================= */
-
-    function getLastFMImage(
-      track
-    ) {
-
-      const DEFAULT_IMAGE =
-
-      /*
-       * Last.fm's generic/default
-       * image hash.
-       */
-
-      const LASTFM_PLACEHOLDER_HASH =
-        "2a96cbd8b46e442fc41c2b86b821562f";
-
-
-      function cleanImage(
-        url
-      ) {
-
-        if (
-          !url ||
-          typeof url !== "string"
-        ) {
-
-          return null;
-
-        }
-
-
-        url =
-          url.trim();
-
-
-        if (!url) {
-
-          return null;
-
-        }
-
-
-        /*
-         * Convert HTTP artwork
-         * to HTTPS.
-         */
-
-        if (
-          url.startsWith(
-            "http://"
-          )
-        ) {
-
-          url =
-            "https://" +
-            url.slice(7);
-
-        }
-
-
-        const lower =
-          url.toLowerCase();
-
-
-        /*
-         * Reject Last.fm's generic
-         * star/default image.
-         */
-
-        if (
-          lower.includes(
-            LASTFM_PLACEHOLDER_HASH
-          )
-        ) {
-
-          return null;
-
-        }
-
-
-        /*
-         * Reject obvious generic
-         * placeholder images.
-         */
-
-        const genericNames = [
-
-          "default",
-
-          "placeholder",
-
-          "noimage",
-
-          "no-image",
-
-          "no_image",
-
-          "generic"
-
-        ];
-
-
-        if (
-          genericNames.some(
-            name =>
-              lower.includes(name)
-          )
-        ) {
-
-          return null;
-
-        }
-
-
-        return url;
-
-      }
-
-
-      /*
-       * First use the image resolved
-       * by /api/lastfm.
-       */
-
-      if (
-        track?.resolvedImage
-      ) {
-
-        const resolved =
-          cleanImage(
-            track.resolvedImage
-          );
-
-
-        if (resolved) {
-
-          return resolved;
-
-        }
-
-      }
-
-
-      /*
-       * Check the original Last.fm
-       * image array.
-       */
-
-      const images =
-        Array.isArray(
-          track?.image
-        )
-          ? track.image
-          : [];
-
-
-      const preferredSizes = [
-
-        "mega",
-
-        "extralarge",
-
-        "large",
-
-        "medium",
-
-        "small"
-
-      ];
-
-
-      for (
-        const size of preferredSizes
-      ) {
-
-        const image =
-          images.find(
-            img =>
-              img?.size === size &&
-              img?.["#text"]
-          );
-
-
-        const url =
-          image?.["#text"];
-
-
-        const clean =
-          cleanImage(
-            url
-          );
-
-
-        if (clean) {
-
-          return clean;
-
-        }
-
-      }
-
-
-      /*
-       * Check remaining image fields.
-       */
-
-      for (
-        const image of images
-      ) {
-
-        const clean =
-          cleanImage(
-            image?.["#text"]
-          );
-
-
-        if (clean) {
-
-          return clean;
-
-        }
-
-      }
-
-
-      /*
-       * Artist profile picture fallback.
-       */
-
-      const artistImage =
-        cleanImage(
-          track?.artistImage
-        );
-
-
-      if (artistImage) {
-
-        return artistImage;
-
-      }
-
-
-      /*
-       * Nothing usable was found.
-       */
-
-      return DEFAULT_IMAGE;
-
-    }
-
-
-    /* =========================
-       HIDE SPOTIFY
-       ========================= */
-
-    function hideSpotify() {
-
-      spotifyEmbed.style.display =
-        "none";
-
-
-      spotifyEmbed.removeAttribute(
-        "src"
-      );
-
-    }
-
-
-    /* =========================
-       UPDATE SPOTIFY
-       ========================= */
-
-    async function updateSpotify(
-      track,
-      artist,
-      trackKey
-    ) {
-
-      /*
-       * Safety check:
-       *
-       * If this function somehow gets
-       * called for an old track, don't
-       * allow it to update the page.
-       */
-
-      if (
-        trackKey !==
-        currentTrackKey
-      ) {
-
-        return;
-
-      }
-
-
-      try {
-
-        const params =
-          new URLSearchParams();
-
-
-        params.set(
-          "track",
-          track
-        );
-
-
-        params.set(
-          "artist",
-          artist
-        );
-
-
-        console.log(
-          "Querying Spotify for new track:",
-          track,
-          "-",
-          artist
-        );
-
-
-        const response =
-          await fetch(
-            "/api/spotify?" +
-            params.toString(),
-            {
-              /*
-               * IMPORTANT:
-               *
-               * The server handles Spotify
-               * caching. We don't want the
-               * browser deciding whether the
-               * request happens.
-               */
-
-              cache: "no-store"
-            }
-          );
-
-
-        let data = {};
-
-
-        try {
-
-          data =
-            await response.json();
-
-        } catch {
-
-        }
-
-
-        console.log(
-          "Spotify response:",
-          data
-        );
-
-
-        /*
-         * Last.fm may have moved to another
-         * song while Spotify was searching.
-         *
-         * Never let an old request overwrite
-         * the new song.
-         */
-
-        if (
-          trackKey !==
-          currentTrackKey
-        ) {
-
-          return;
-
-        }
-
-
-        /*
-         * Spotify lookup failed.
-         *
-         * Keep Last.fm artwork.
-         */
-
-        if (!response.ok) {
-
-          console.warn(
-            "Spotify lookup failed:",
-            data?.error ||
-            response.status
-          );
-
-
-          hideSpotify();
-
-          return;
-
-        }
-
-
-        /*
-         * Spotify album artwork.
-         *
-         * Last.fm remains the fallback.
-         */
-
-        if (
-          data?.albumImage
-        ) {
-
-          albumArtElement.onerror =
-            () => {
-
-              albumArtElement.onerror =
-                null;
-
-              albumArtElement.src =
-                currentLastFMImage |
-
-            };
-
-
-          albumArtElement.src =
-            data.albumImage;
-
-        }
-
-
-        /*
-         * Spotify embed URL.
-         */
-
-        const embedUrl =
-          data?.embedUrl ||
-          (
-            data?.spotifyId
-              ? `https://open.spotify.com/embed/track/${data.spotifyId}?utm_source=generator`
-              : ""
-          );
-
-
-        if (!embedUrl) {
-
-          hideSpotify();
-
-          return;
-
-        }
-
-
-        /*
-         * Set the Spotify iframe.
-         */
-
-        spotifyEmbed.src =
-          embedUrl;
-
-
-        spotifyEmbed.style.display =
-          "block";
-
-
-        console.log(
-          "Spotify embed loaded:",
-          embedUrl
-        );
-
-      } catch (
-        error
-      ) {
-
-        console.error(
-          "Spotify error:",
-          error
-        );
-
-
-        /*
-         * Spotify is optional.
-         *
-         * Last.fm information remains
-         * visible if Spotify fails.
-         */
-
-        if (
-          trackKey ===
-          currentTrackKey
-        ) {
-
-          hideSpotify();
-
-        }
-
-      }
-
-    }
-
-
-    /* =========================
-       LAST.FM
-       ========================= */
-
-    async function updateLastFM() {
-
-      try {
-
-        /*
-         * Last.fm is queried every 30 seconds.
-         */
-
-        const response =
-          await fetch(
-            "/api/lastfm",
-            {
-              cache: "no-store"
-            }
-          );
-
-
-        const data =
-          await response.json();
-
-
-        console.log(
-          "Last.fm response:",
-          data
-        );
-
-
-        if (!response.ok) {
-
-          throw new Error(
-            data?.error ||
-            "Last.fm request failed"
-          );
-
-        }
-
-
-        const tracks =
-          data
-            ?.recenttracks
-            ?.track;
-
-
-        if (!tracks) {
-
-          throw new Error(
-            "Last.fm returned no tracks."
-          );
-
-        }
-
-
-        const currentTrack =
-          Array.isArray(
-            tracks
-          )
-            ? tracks[0]
-            : tracks;
-
-
-        if (!currentTrack) {
-
-          trackElement.textContent =
-            "nothing scrobbled";
-
-
-          artistElement.textContent =
-            "";
-
-
-          hideSpotify();
-
-          return;
-
-        }
-
-
-        /* =========================
-           TRACK
-           ========================= */
-
-        const trackName =
-          currentTrack.name ||
-          "unknown track";
-
-
-        /* =========================
-           ARTIST
-           ========================= */
-
-        const artistName =
-          currentTrack.artist?.[
-            "#text"
-          ] ||
-          currentTrack.artist?.name ||
-          "unknown artist";
-
-
-        /*
-         * This identifies the current
-         * Last.fm song.
-         */
-
-        const trackKey =
-          `${trackName}|||${artistName}`;
-
-
-        /*
-         * IMPORTANT:
-         *
-         * Only this value determines
-         * whether Spotify gets queried.
-         */
-
-        const trackChanged =
-          trackKey !==
-          currentTrackKey;
-
-
-        /*
-         * Update the current track BEFORE
-         * starting Spotify.
-         */
-
-        currentTrackKey =
-          trackKey;
-
-
-        /*
-         * If the song changed, remove the
-         * old Spotify player immediately.
-         */
-
-        if (trackChanged) {
-
-          hideSpotify();
-
-        }
-
-
-        /* =========================
-           DISPLAY TEXT
-           ========================= */
-
-        trackElement.textContent =
-          trackName;
-
-
-        artistElement.textContent =
-          artistName;
-
-
-        /* =========================
-           LAST.FM ARTWORK
-           ========================= */
-
-        const lastFMImage =
-          getLastFMImage(
-            currentTrack
-          );
-
-
-        currentLastFMImage =
-          lastFMImage;
-
-
-        /*
-         * If artwork fails, use the
-         * local default.
-         */
-
-        albumArtElement.onerror =
-          () => {
-
-            albumArtElement.onerror =
-              null;
-
-            albumArtElement.src =
-
-          };
-
-
-        albumArtElement.src =
-          lastFMImage ||
-   
-
-
-        /* =========================
-           SPOTIFY
-           ========================= */
-
-        /*
-         * THIS IS THE IMPORTANT PART.
-         *
-         * Spotify is queried ONLY when
-         * Last.fm reports a different
-         * track.
-         *
-         * Last.fm:
-         *     every 30 seconds
-         *
-         * Spotify:
-         *     only on track changes
-         */
-
-        if (trackChanged) {
-
-          await updateSpotify(
-            trackName,
-            artistName,
-            trackKey
-          );
-
-        }
-
-      } catch (
-        error
-      ) {
-
-        console.error(
-          "last.fm is still not free",
-          error
-        );
-
-
-        trackElement.textContent =
-          "last.fm is still not free";
-
-
-        artistElement.textContent =
-          "";
-
-
-        albumArtElement.onerror =
-          null;
-
-
-        albumArtElement.src =
- 
-
-        hideSpotify();
-
-      }
-
-    }
-
-
-    /* =========================
-       INITIAL LOAD
-       ========================= */
-
-    updateLastFM();
-
-
-    /* =========================
-       UPDATE EVERY 30 SECONDS
-       ========================= */
-
-    setInterval(
-      updateLastFM,
-      30000
-    );
-
-  </script>
-
-
 </body>
-
 </html>

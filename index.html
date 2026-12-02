@@ -19,93 +19,97 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
 
-    html,
-    body {
-      width: 100%;
-      min-height: 100%;
-      margin: 0;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
 
-      display: grid;
-      place-items: center;
+body {
+  min-height: 100vh;
+  min-height: 100svh;
 
-      overflow-x: hidden;
-      overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-      background: #000;
-      color: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-    
-    #rainBackground {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      background: #000;
-      z-index: 0;
-      pointer-events: none;
-    }
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-    .background-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.35);
-      z-index: 1;
-      pointer-events: none;
-    }
-    
-    main {
-      position: relative;
-      z-index: 2;
+#rainBackground {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
 
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+.background-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 1;
+  pointer-events: none;
+}
 
-      gap: 16px;
 
-      width: 100%;
-      padding: 24px 16px;
 
-      text-align: center;
-    }
+main {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
 
-    .steam-profile {
-      width: min(700px, calc(100vw - 32px));
-      aspect-ratio: 35 / 22;
-      overflow: hidden;
-    }
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 
-    .steam-profile iframe {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
+  gap: 20px;
+  width: 100%;
+  padding: 20px;
 
-    .social-link {
-      color: #777;
-      font-size: 14px;
-      text-decoration: none;
+  text-align: center;
+}
 
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-      transition: color 0.2s ease;
-    }
 
-    .social-link:hover {
-      color: #fff;
-    }
+
+.steam-profile {
+  width: 370px;
+  height: 305px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.steam-profile iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+
+.social-link {
+  color: #777;
+  font-size: 14px;
+  text-decoration: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  transition: color 0.2s ease;
+}
+
+.social-link:hover {
+  color: #fff;
+}
 
   </style>
 </head>

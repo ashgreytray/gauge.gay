@@ -395,7 +395,6 @@
     <img
       id="albumArt"
       class="album-art"
-      src="/images/image.png"
       alt="Album artwork"
     >
 
@@ -544,8 +543,6 @@
     ) {
 
       const DEFAULT_IMAGE =
-        "/images/image.png";
-
 
       /*
        * Last.fm's generic/default
@@ -956,8 +953,7 @@
                 null;
 
               albumArtElement.src =
-                currentLastFMImage ||
-                "/images/image.png";
+                currentLastFMImage |
 
             };
 
@@ -1220,14 +1216,13 @@
               null;
 
             albumArtElement.src =
-              "/images/image.png";
 
           };
 
 
         albumArtElement.src =
           lastFMImage ||
-          "/images/image.png";
+   
 
 
         /* =========================
@@ -1281,8 +1276,7 @@
 
 
         albumArtElement.src =
-          "/images/image.png";
-
+ 
 
         hideSpotify();
 

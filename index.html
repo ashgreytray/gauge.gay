@@ -1,9 +1,10 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>gaugingmechanism</title>
   <meta name="description" content="bloomtodeath">
 
@@ -19,102 +20,181 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
 
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-}
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
 
-body {
-  min-height: 100vh;
-  min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-  overflow: hidden;
-  background: #000;
-  color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
-}
+    /* Background */
 
-#rainBackground {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-  pointer-events: none;
-}
+    #rainBackground {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
 
-.background-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  z-index: 1;
-  pointer-events: none;
-}
+    .background-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1;
+      pointer-events: none;
+    }
 
+    /* Main content */
 
+    main {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
 
-main {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+      gap: 20px;
+      width: 100%;
+      padding: 20px;
 
-  gap: 20px;
-  width: 100%;
-  padding: 20px;
+      text-align: center;
 
-  text-align: center;
-}
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
 
+    body.entered main {
+      opacity: 1;
+      visibility: visible;
+    }
 
+    /* Steam profile */
 
-.steam-profile {
-  width: 370px;
-  height: 305px;
-  max-width: 100%;
-  overflow: hidden;
-}
+    .steam-profile {
+      width: 370px;
+      height: 305px;
+      max-width: 100%;
+      overflow: hidden;
+    }
 
-.steam-profile iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: none;
-}
+    .steam-profile iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
 
+    /* Social links */
 
-.social-link {
-  color: #777;
-  font-size: 14px;
-  text-decoration: none;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-  transition: color 0.2s ease;
-}
+    .social-link {
+      color: #777;
+      font-size: 14px;
+      text-decoration: none;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      transition: color 0.2s ease;
+    }
 
-.social-link:hover {
-  color: #fff;
-}
+    .social-link:hover {
+      color: #fff;
+    }
 
+    .social-link i {
+      width: 18px;
+      margin-right: 4px;
+    }
+
+    /* Discord copy button */
+
+    .discord-link {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    /* Click to enter */
+
+    #enterScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: #000;
+      cursor: pointer;
+
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #enterScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .enter-text {
+      color: #aaa;
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      animation: pulse 2s infinite ease-in-out;
+      user-select: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      main {
+        gap: 16px;
+      }
+
+      .steam-profile {
+        width: 340px;
+        height: 305px;
+      }
+    }
   </style>
 </head>
 
 <body>
+
+  <!-- Background video -->
 
   <video id="rainBackground" autoplay muted loop playsinline preload="auto">
     <source src="/rain-bg.mp4" type="video/mp4">
@@ -122,8 +202,23 @@ main {
 
   <div class="background-overlay"></div>
 
+  <!-- Click to enter -->
+
+  <div id="enterScreen">
+    <span class="enter-text">click to enter</span>
+  </div>
+
+  <!-- Background music -->
+
+  <audio id="backgroundMusic" loop preload="auto">
+    <source src="/music/music2.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Main webpage -->
 
   <main>
+
+    <!-- Last.fm -->
 
     <a
       class="social-link"
@@ -136,18 +231,87 @@ main {
 
     </a>
 
+    <!-- Steam -->
+
     <a
       class="social-link"
-      href="https://t.me/liminalgarden"
+      href="https://steamcommunity.com/id/ashgreytray/"
       target="_blank"
       rel="noopener noreferrer">
 
-      <i class="fa-brands fa-telegram" aria-hidden="true"></i>
-      liminalgarden
+      <i class="fa-brands fa-steam" aria-hidden="true"></i>
+      ashgreytray
+
+    </a>
+
+    <!-- Discord -->
+
+    <button
+      class="social-link discord-link"
+      id="discordLink"
+      type="button"
+      title="Click to copy Discord ID">
+
+      <i class="fa-brands fa-discord" aria-hidden="true"></i>
+      gaugingmechanism
+
+    </button>
+
+    <!-- Instagram -->
+
+    <a
+      class="social-link"
+      href="https://www.instagram.com/gaugingmechanism/"
+      target="_blank"
+      rel="noopener noreferrer">
+
+      <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+      gaugingmechanism
 
     </a>
 
   </main>
 
+  <script>
+    const enterScreen = document.getElementById("enterScreen");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+    const discordLink = document.getElementById("discordLink");
+
+    let entered = false;
+
+    // Click to enter
+
+    enterScreen.addEventListener("click", async () => {
+      if (entered) return;
+
+      entered = true;
+
+      // Start music
+      backgroundMusic.volume = 0.35;
+      await backgroundMusic.play();
+
+      // Reveal webpage
+      document.body.classList.add("entered");
+
+      // Remove entrance screen
+      enterScreen.classList.add("hidden");
+    });
+
+    // Copy Discord ID
+
+    discordLink.addEventListener("click", async () => {
+      await navigator.clipboard.writeText("1315726695696695307");
+
+      discordLink.innerHTML =
+        '<i class="fa-solid fa-check"></i> copied!';
+
+      setTimeout(() => {
+        discordLink.innerHTML =
+          '<i class="fa-brands fa-discord"></i> gaugingmechanism';
+      }, 1500);
+    });
+  </script>
+
 </body>
 </html>
+```

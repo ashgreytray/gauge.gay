@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -44,8 +43,6 @@
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    /* Background */
-
     #rainBackground {
       position: fixed;
       inset: 0;
@@ -63,8 +60,6 @@
       z-index: 1;
       pointer-events: none;
     }
-
-    /* Main content */
 
     main {
       position: fixed;
@@ -92,8 +87,6 @@
       visibility: visible;
     }
 
-    /* Steam profile */
-
     .steam-profile {
       width: 370px;
       height: 305px;
@@ -107,8 +100,6 @@
       height: 100%;
       border: none;
     }
-
-    /* Social links */
 
     .social-link {
       color: #777;
@@ -127,8 +118,6 @@
       margin-right: 4px;
     }
 
-    /* Discord copy button */
-
     .discord-link {
       cursor: pointer;
       background: none;
@@ -136,8 +125,6 @@
       padding: 0;
       font-family: inherit;
     }
-
-    /* Click to enter */
 
     #enterScreen {
       position: fixed;
@@ -194,31 +181,22 @@
 
 <body>
 
-  <!-- Background video -->
-
   <video id="rainBackground" autoplay muted loop playsinline preload="auto">
     <source src="/rain-bg.mp4" type="video/mp4">
   </video>
 
   <div class="background-overlay"></div>
 
-  <!-- Click to enter -->
 
   <div id="enterScreen">
     <span class="enter-text">click to enter</span>
   </div>
 
-  <!-- Background music -->
-
   <audio id="backgroundMusic" loop preload="auto">
     <source src="/music/music2.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- Main webpage -->
-
   <main>
-
-    <!-- Last.fm -->
 
     <a
       class="social-link"
@@ -231,8 +209,6 @@
 
     </a>
 
-    <!-- Steam -->
-
     <a
       class="social-link"
       href="https://steamcommunity.com/id/ashgreytray/"
@@ -244,21 +220,16 @@
 
     </a>
 
-    <!-- Discord -->
-
-    <button
-      class="social-link discord-link"
-      id="discordLink"
-      type="button"
-      title="Click to copy Discord ID">
+        <a
+      class="social-link"
+      href="https://discord.com/users/1315726695696695307"
+      target="_blank"
+      rel="noopener noreferrer">
 
       <i class="fa-brands fa-discord" aria-hidden="true"></i>
-      gaugingmechanism
+      ash.flac
 
-    </button>
-
-    <!-- Instagram -->
-
+    </a>
     <a
       class="social-link"
       href="https://www.instagram.com/gaugingmechanism/"
@@ -279,39 +250,19 @@
 
     let entered = false;
 
-    // Click to enter
-
     enterScreen.addEventListener("click", async () => {
       if (entered) return;
 
       entered = true;
 
-      // Start music
       backgroundMusic.volume = 0.35;
       await backgroundMusic.play();
 
-      // Reveal webpage
       document.body.classList.add("entered");
 
-      // Remove entrance screen
       enterScreen.classList.add("hidden");
-    });
-
-    // Copy Discord ID
-
-    discordLink.addEventListener("click", async () => {
-      await navigator.clipboard.writeText("1315726695696695307");
-
-      discordLink.innerHTML =
-        '<i class="fa-solid fa-check"></i> copied!';
-
-      setTimeout(() => {
-        discordLink.innerHTML =
-          '<i class="fa-brands fa-discord"></i> gaugingmechanism';
-      }, 1500);
     });
   </script>
 
 </body>
 </html>
-```
